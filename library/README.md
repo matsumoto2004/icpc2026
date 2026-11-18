@@ -11,6 +11,7 @@ ICPCで書き写しやすいよう、内部変数には `a`・`res`・`par`・`o
 - [座標圧縮](data_structure/coordinate_compression.hpp)（[書き方・用例](data_structure/coordinate_compression.md)）
 - [汎用Lazy Segment Tree](data_structure/generic_lazy_segment_tree.hpp)
 - [転倒数](data_structure/inversion_count.hpp)
+- [GNU PBDS tree](data_structure/pbds_tree.hpp)（[使い方](data_structure/pbds_tree.md)）：順位・k番目の取得ができるset
 
 ### 汎用Lazy Segment Tree
 
@@ -253,12 +254,81 @@ cout << inverse[4].x << '\n';
 modは998244353専用です。中間の積を含めてNTT長が2^23以下である必要があります。
 `fps f(n)` と `f.resize(n)` は0埋めに対応しています。添字アクセスや反復などは `vector<Mod>` と同じで、演算結果も `fps` です。`Mod` の定義より後にincludeしてください。
 
+## String
+
+- [Trie](string/trie.hpp)：文字列の挿入・完全一致・接頭辞の探索
+- [Suffix Automaton](string/suffix_automaton.hpp)：部分文字列の存在判定・異なる部分文字列数・出現回数
+
+### Trie
+
+KACTLの `AhoCorasick.h` からTrie部分を抜き出した実装です。
+遷移は配列で持ち、既定では小文字 `a`〜`z` に対応します。別の連続した文字集合を使う場合は、コード内の `alpha`（文字種数）と `first`（先頭文字）を変更してください。
+
+```cpp
+#include "library/string/trie.hpp"
+
+Trie trie;
+int v = trie.insert("apple"); // 終端ノードの番号を返す
+trie.insert("apple");        // 重複も登録できる
+trie.insert("app");
+cout << trie.contains("apple") << '\n'; // 1（完全一致）
+cout << trie.count("apple") << '\n';    // 2（登録回数）
+cout << trie.contains("ap") << '\n';    // 0（単語としては未登録）
+cout << (trie.find("ap") != -1) << '\n'; // 1（接頭辞として存在）
+cout << trie.N[v].cnt << '\n';           // 2（終端の登録回数）
+```
+
+`find(s)` はsを根からたどったノード番号を返し、遷移がなければ `-1` です。根は0、ノード配列は `N`、各ノードの `next[c - first]` は次のノード番号（なければ `-1`）、`cnt` はそのノードで終わる単語の登録回数です。
+空文字列も登録でき、`find("")` は常に0、`count("")` は空文字列の登録回数を返します。
+文字種数Σ・文字列長L・ノード数Vに対して、挿入は償却O(ΣL)、探索・完全一致・登録回数の取得はO(L)、メモリはO(ΣV)です。既定のΣ=26を定数とすれば挿入も償却O(L)です。
+
+### Suffix Automaton
+
+```cpp
+#include "library/string/suffix_automaton.hpp"
+
+SuffixAutomaton sam("ababa");
+cout << sam.contains("bab") << '\n';       // 1（部分文字列として存在）
+cout << sam.distinct_substrings() << '\n'; // 9（空文字列を除く種類数）
+
+auto cnt = sam.occurrences();
+int v = sam.find("aba");
+cout << (v == -1 ? 0LL : cnt[v]) << '\n';  // 2（重なりも数える）
+
+sam.extend('c'); // 末尾に1文字追加。空のsamから1文字ずつ構築してもよい。
+cnt = sam.occurrences(); // 追加後に出現回数を使うなら計算し直す。
+```
+
+`find(p)` は対応する状態番号を返し、存在しなければ `-1` です。状態は `sam.st`、初期状態は0、最後の接頭辞の状態は `sam.last` です。
+各状態の `len` はその状態が表す部分文字列の最大長、`link` はsuffix link、`next` は文字から次の状態への遷移です。`st[v].cnt` は伝播前の値なので、出現回数には `occurrences()` の返り値を使います。
+
+遷移は `map<char, int>` で持ち、小文字・大文字・数字などを混在させられます。文字列はバイト列として扱います。
+長さN・文字種数Σに対して、構築O(N log(Σ+1))、存在判定・`find(p)` はO(|p| log(Σ+1))、`distinct_substrings()`・`occurrences()` は各O(N)、メモリO(N)です。
+出現回数を何度も調べるときは、`occurrences()` を1回呼び、その返り値を使い回してください。空文字列は存在し、出現回数はN+1です。
+
 ## Misc
 
 - [入出力の早見表](misc/io.md)：`ws`・`ignore`・`getline`・文字列の分解・出力書式
 - [デバッグ出力](misc/debug.hpp)
-- [乱数](misc/random.hpp)
+- [乱数](misc/random.hpp)：整数・実数の生成、64bitの重み、シャッフル
 - [2進文字列](misc/to_binary_string.hpp)
+
+### 乱数
+
+`random.hpp` は共通の `mt19937_64 rng` と、整数・実数を生成する短い関数です。
+
+```cpp
+auto h = rng();                // 符号なし64bit。hashの重みなど
+int x = rnd(10);               // 0〜9
+ll y = rnd(-100, 100);          // -100〜100（両端を含む）。64bit整数に対応
+double p = rnd_real();         // [0, 1)
+double q = rnd_real(-2, 3);     // [-2, 3)
+bool b = rnd(2);               // false / true を等確率で選ぶ
+shuffle(all(a), rng);          // 配列aをシャッフル
+```
+
+`rnd(n)` は `[0, n)`、`rnd(l, r)` は `[l, r]` です。整数の範囲指定には `uniform_int_distribution` を使います。
+実行ごとに現在時刻をseedにします。デバッグで再現したい場合は、乱数を使う前に `rng.seed(123);` と書きます。
 
 ### priority_queueに比較関数を渡す
 

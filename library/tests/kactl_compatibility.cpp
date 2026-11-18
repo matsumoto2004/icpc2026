@@ -132,23 +132,37 @@ int main() {
 	assert(inversion_count(vector<int>{2, 1, 2, 0}) == 4);
 	assert(to_binary_string(0) == "0" && to_binary_string(5, 5) == "00101");
 	assert(to_binary_string(ULLONG_MAX) == string(64, '1'));
-	Random ra(123), rb(123);
+	rng.seed(123);
+	auto random_value = rng();
+	vector<ll> random_values;
 	for (int i = 0; i < 100; ++i) {
-		assert(ra.next_u64() == rb.next_u64());
-		int x = ra.range(-3, 4);
-		assert(x == rb.range(-3, 4) && -3 <= x && x < 4);
-		ll y = ra.inclusive(-100LL, 100LL);
-		assert(y == rb.inclusive(-100LL, 100LL) && -100 <= y && y <= 100);
-		assert(ra.range(10) == rb.range(10));
-		assert(ra.range(10LL) == rb.range(10LL));
-		assert(ra.range(-3LL, 4LL) == rb.range(-3LL, 4LL));
-		assert(ra.inclusive(-3, 4) == rb.inclusive(-3, 4));
-		assert(ra.boolean() == rb.boolean() && ra.real() == rb.real());
+		ll x = rnd(10), y = rnd(-3, 4);
+		assert(0 <= x && x < 10 && -3 <= y && y <= 4);
+		random_values.push_back(x);
+		random_values.push_back(y);
 	}
-	vector<int> shuffled{1, 2, 3, 4}, shuffled_copy = shuffled;
-	ra.shuffle(shuffled.begin(), shuffled.end());
-	rb.shuffle(shuffled_copy.begin(), shuffled_copy.end());
-	assert(shuffled == shuffled_copy);
+	double random_real = rnd_real(-2, 3);
+	assert(-2 <= random_real && random_real < 3);
+	vector<int> shuffled{1, 2, 3, 4}, original = shuffled;
+	shuffle(all(shuffled), rng);
+	assert(is_permutation(all(shuffled), all(original)));
+	rng.seed(123);
+	assert(rng() == random_value);
+	for (int i = 0; i < (int)random_values.size(); i += 2) {
+		assert(rnd(10) == random_values[i]);
+		assert(rnd(-3, 4) == random_values[i + 1]);
+	}
+	assert(rnd_real(-2, 3) == random_real);
+	vector<int> shuffled_copy{1, 2, 3, 4};
+	shuffle(all(shuffled_copy), rng);
+	assert(shuffled_copy == shuffled);
+	assert(rnd(1) == 0);
+	assert(rnd(LLONG_MIN, LLONG_MIN) == LLONG_MIN);
+	assert(rnd(LLONG_MAX, LLONG_MAX) == LLONG_MAX);
+	// Exercise a range whose width cannot be represented by a signed long long.
+	(void)rnd(LLONG_MIN, LLONG_MAX);
+	double unit_real = rnd_real();
+	assert(0 <= unit_real && unit_real < 1);
 	ostringstream output;
 	auto* previous = cerr.rdbuf(output.rdbuf());
 	vector<pair<KMod, vector<KMod>>> values{{KMod(3), {KMod(4), KMod(5)}}};

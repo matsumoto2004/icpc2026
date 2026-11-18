@@ -19,6 +19,9 @@ typedef vector<vl> vvl;
 #define rrep3(i, a, b) for (ll i = (ll)(b) - 1; i >= (ll)(a); --i)
 #define rrep(...) rep_select(__VA_ARGS__, rrep3, rrep2)(__VA_ARGS__)
 
+template<class T> bool chmax(T& a, T b) { return a < b ? a = b, 1 : 0; }
+template<class T> bool chmin(T& a, T b) { return b < a ? a = b, 1 : 0; }
+
 int main() {
   ios::sync_with_stdio(false);
   cin.tie(nullptr);
