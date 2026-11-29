@@ -12,6 +12,7 @@
 - `template.cpp`: テンプレート
 - [library/](library/README.md): 自作ライブラリ
 - `kactl/`: 参照用のKACTL submodule
+- [Personal KACTL（PDF）](output/pdf/personal-kactl.pdf)　KACTLと自作ライブラリの日本語用例集
 
 練習コード（`problems/`）、実行・検証ツール（`scripts/`、`stress/`、`run`、`judge` など）、エディタ設定はGit管理外です。
 個人用の `template.local.cpp` と `README.local.md` も共有対象から除外しています。
