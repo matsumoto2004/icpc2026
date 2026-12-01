@@ -3,7 +3,10 @@
 // and euclid.h (Author: Unknown).
 // https://github.com/kth-competitive-programming/kactl/blob/fb67e471a878eb06ad9ed036c38c76b6c913847c/content/number-theory/ModularArithmetic.h
 // https://github.com/kth-competitive-programming/kactl/blob/fb67e471a878eb06ad9ed036c38c76b6c913847c/content/number-theory/euclid.h
-ll euclid(ll a, ll b, ll &x, ll &y) {
+#pragma once
+#include <cassert>
+
+inline ll euclid(ll a, ll b, ll &x, ll &y) {
 	if (!b) return x = 1, y = 0, a;
 	ll d = euclid(b, a % b, y, x);
 	return y -= a/b * x, d;
@@ -28,3 +31,8 @@ struct Mod {
 		return e&1 ? *this * r : r;
 	}
 };
+
+/* 用例（main 内）
+Mod a = -1, b = 2;
+cout << (a / b).x << '\n';
+*/

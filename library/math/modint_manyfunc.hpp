@@ -1,6 +1,6 @@
 // Source: https://github.com/matsumoto2004/icpc2026
 /**
- * Compile-time modular integer.
+ * Mod with compound assignment and stream I/O.
  * Division is valid when the divisor and MOD are coprime.
  */
 #pragma once
@@ -9,56 +9,52 @@
 #include <iostream>
 #include <utility>
 
-template<int MOD>
-struct ModInt {
+struct Mod {
+	static constexpr int MOD = 998244353;
 	static_assert(1 <= MOD);
 
-	int x = 0;
-
-	ModInt() = default;
-	ModInt(long long v) {
-		v %= MOD;
-		if (v < 0) v += MOD;
-		x = (int)v;
+	int x;
+	Mod(long long v = 0) : x(v % MOD) {
+		if (x < 0) x += MOD;
 	}
 
 	static constexpr int mod() { return MOD; }
 	int value() const { return x; }
 
-	ModInt& operator+=(const ModInt& b) {
-		x += b.x;
-		if (x >= MOD) x -= MOD;
+	Mod& operator+=(Mod b) {
+		if (x >= MOD - b.x) x -= MOD - b.x;
+		else x += b.x;
 		return *this;
 	}
 
-	ModInt& operator-=(const ModInt& b) {
+	Mod& operator-=(Mod b) {
 		x -= b.x;
 		if (x < 0) x += MOD;
 		return *this;
 	}
 
-	ModInt& operator*=(const ModInt& b) {
+	Mod& operator*=(Mod b) {
 		x = (int)((long long)x * b.x % MOD);
 		return *this;
 	}
 
-	ModInt& operator/=(const ModInt& b) {
+	Mod& operator/=(Mod b) {
 		return *this *= b.inv();
 	}
 
-	ModInt operator+() const { return *this; }
-	ModInt operator-() const { return ModInt(-x); }
+	Mod operator+() const { return *this; }
+	Mod operator-() const { return Mod(-x); }
 
-	friend ModInt operator+(ModInt a, const ModInt& b) { return a += b; }
-	friend ModInt operator-(ModInt a, const ModInt& b) { return a -= b; }
-	friend ModInt operator*(ModInt a, const ModInt& b) { return a *= b; }
-	friend ModInt operator/(ModInt a, const ModInt& b) { return a /= b; }
-	friend bool operator==(const ModInt& a, const ModInt& b) { return a.x == b.x; }
-	friend bool operator!=(const ModInt& a, const ModInt& b) { return !(a == b); }
+	friend Mod operator+(Mod a, Mod b) { return a += b; }
+	friend Mod operator-(Mod a, Mod b) { return a -= b; }
+	friend Mod operator*(Mod a, Mod b) { return a *= b; }
+	friend Mod operator/(Mod a, Mod b) { return a /= b; }
+	friend bool operator==(Mod a, Mod b) { return a.x == b.x; }
+	friend bool operator!=(Mod a, Mod b) { return !(a == b); }
 
-	ModInt pow(long long k) const {
+	Mod pow(long long k) const {
 		assert(k >= 0);
-		ModInt a = *this, r = 1;
+		Mod a = *this, r = 1;
 		while (k) {
 			if (k & 1) r *= a;
 			a *= a;
@@ -67,30 +63,35 @@ struct ModInt {
 		return r;
 	}
 
-	ModInt inv() const {
+	Mod inv() const {
 		long long a = x, b = MOD, u = 1, v = 0;
 		while (b) {
 			long long q = a / b;
 			a -= q * b;
-			std::swap(a, b);
+			swap(a, b);
 			u -= q * v;
-			std::swap(u, v);
+			swap(u, v);
 		}
 		assert(a == 1);
-		return ModInt(u);
+		return Mod(u);
 	}
 
-	ModInt operator^(long long k) const { return pow(k); }
+	Mod operator^(long long k) const { return pow(k); }
 	// Same calling convention as KACTL's Mod::invert(a).
-	ModInt invert(ModInt a) const { return a.inv(); }
+	Mod invert(Mod a) const { return a.inv(); }
 
-	friend std::ostream& operator<<(std::ostream& os, const ModInt& v) {
+	friend ostream& operator<<(ostream& os, Mod v) {
 		return os << v.x;
 	}
-	friend std::istream& operator>>(std::istream& is, ModInt& v) {
+	friend istream& operator>>(istream& is, Mod& v) {
 		long long x;
-		is >> x;
-		v = ModInt(x);
+		if (is >> x) v = Mod(x);
 		return is;
 	}
 };
+
+/* 用例（main 内）
+    Mod x = 2;
+    x += 3;
+    cout << x << '\n'; // 5
+*/

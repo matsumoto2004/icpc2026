@@ -1,4 +1,5 @@
 #include <bits/stdc++.h>
+#include <cassert>
 using namespace std;
 #define rep(i, a, b) for (int i = (a); i < (b); ++i)
 #define all(x) begin(x), end(x)
@@ -16,7 +17,16 @@ using KMod = kactl_mod::Mod;
 #include "kactl/content/data-structures/UnionFindRollback.h"
 #include "kactl/content/geometry/Point.h"
 #include "kactl/content/graph/LCA.h"
+namespace extended {
 #include "library/math/modint_manyfunc.hpp"
+}
+#ifdef TEST_KACTL_MOD
+using Mod = KMod;
+constexpr int combination_mod = kactl_mod::mod;
+#else
+using Mod = extended::Mod;
+constexpr int combination_mod = Mod::MOD;
+#endif
 #include "library/math/combination.hpp"
 #include "library/data_structure/inversion_count.hpp"
 #include "library/data_structure/generic_lazy_segment_tree.hpp"
@@ -26,12 +36,11 @@ using KMod = kactl_mod::Mod;
 #include "library/misc/to_binary_string.hpp"
 #include "library/misc/debug.hpp"
 
-template<class Mint>
 void check_combination(int limit, int modulus) {
 	vector<ll> row(limit + 1);
 	row[0] = 1;
 	for (int n = 0; n <= limit; ++n) {
-		const Combination<Mint> comb(n);
+		const Combination comb(n);
 		for (int r = 0; r <= n; ++r) assert(comb.C(n, r).x == row[r]);
 		assert(comb.C(-1, 0).x == 0);
 		assert(comb.C(n, -1).x == 0);
@@ -72,25 +81,29 @@ struct DistancePolicy {
 };
 
 int main() {
-	check_combination<KMod>(kactl_mod::mod - 1, kactl_mod::mod);
-	check_combination<ModInt<17>>(16, 17);
-	check_combination<ModInt<998244353>>(200, 998244353);
-	using Mint = ModInt<17>;
-	assert(Mint(20).value() == 3 && Mint::mod() == 17);
-	assert(+Mint(3) == Mint(3) && -Mint(3) == Mint(14));
+	Combination comb(5);
+	static_assert(is_same_v<decltype(comb.C(5, 2)), Mod>);
+	assert(comb.C(5, 2).x == 10);
+	check_combination(min(200, combination_mod - 1), combination_mod);
+	using Mint = extended::Mod;
+	constexpr int m = Mint::mod();
+	assert(Mint(m + 3LL).value() == 3);
+	assert(+Mint(3) == Mint(3) && -Mint(3) == Mint(m - 3));
 	istringstream input("-1");
 	Mint parsed;
 	input >> parsed;
 	ostringstream formatted;
 	formatted << parsed;
-	assert(formatted.str() == "16");
+	assert(formatted.str() == to_string(m - 1));
 	for (int a = 1; a < 17; ++a) {
-		assert(Mint(0).invert(a).x == KMod(0).invert(a).x);
-		assert((Mint(a) ^ 13).x == (KMod(a) ^ 13).x);
+		assert(Mint(a) * Mint(0).invert(a) == Mint(1));
+		ll power = 1;
+		for (int i = 0; i < 13; ++i) power = power * a % m;
+		assert((Mint(a) ^ 13).x == power);
 	}
 	Matrix<Mint, 2> matrix;
 	matrix.d = {{{1, 1}, {1, 0}}};
-	assert((matrix ^ 10).d[0][1].x == 55 % 17);
+	assert((matrix ^ 10).d[0][1].x == 55 % m);
 	LazySegmentTree<SumPolicy> seg(vector<KMod>{1, 2, 3});
 	seg.apply(0, 2, KMod(3));
 	assert(seg.query(0, 3).x == 12);

@@ -225,28 +225,24 @@ HLDのパス区間は通過順には並ばないため、min・max・sumなど�
 ## Math
 
 - [Mod（最小構成）](math/modint.hpp)
-- [ModInt（演算子・入出力付き）](math/modint_manyfunc.hpp)
+- [Mod（機能追加版、複合代入・比較・入出力付き）](math/modint_manyfunc.hpp)
 - [二項係数](math/combination.hpp)
 - [形式的冪級数（FPS）](math/fps.hpp)：mod 998244353、`vector<Mod>` を継承した `fps` 型
 
-### FPS
-
-`Mod` を定義した後に `#include "library/math/fps.hpp"` を追加します。
-現在の `modint.hpp` の `Mod` をそのまま使えます。FPSヘッダはModを定義・includeしないため、解答内に既にModがある場合にも使えます。
+最小版と機能追加版はどちらも `struct Mod` です。普段は最小版、`cin >> x` や `x += y` も使う問題では機能追加版を書きます。続けて `Combination` や `fps` を書けば、そのまま同じ `Mod` を使えます。
 
 ```cpp
-fps f = {1, 2, 3}; // 1 + 2x + 3x^2
-auto product = f * f;   // 全係数を返す
-auto inverse = f.inv(10); // 1/f の x^0〜x^9
-auto quotient = f.div(f, 10); // FPSの割り算（多項式の商ではない）
-auto logarithm = f.log(10); // f[0] == 1 が必要
-auto restored = logarithm.exp(10); // 入力の定数項は0
-auto power = f.pow(3, 10); // f^3 の先頭10項
-auto d = f.derivative();
-auto integral = f.integral(); // 積分定数は0
-auto truncated = f.prefix(10); // 切り詰め / 0埋め
-cout << inverse[4].x << '\n';
+#include "library/math/modint.hpp" // 機能追加版を選ぶときは modint_manyfunc.hpp に差し替える
+#include "library/math/combination.hpp"
+
+// main 内
+Combination cb(5);
+Mod x = cb.C(5, 2); // 10
 ```
+
+### FPS
+
+法を `998244353` にした `Mod` の後に `#include "library/math/fps.hpp"` を置きます。
 
 係数は低次から並べます。`inv` / `div` の分母の定数項は非ゼロ、`pow` の指数は非負である必要があります。`f.pow(0, n)` は零級数でも1を返します。
 `prefix` / `inv` / `div` / `log` / `exp` / `pow` はちょうど指定項数を返します。
