@@ -3,16 +3,6 @@
  * Description: Coordinate compression shared by multiple inputs.
  * Add every value before build(). rank(x) returns the zero-based compressed
  * value, and value(i) or operator[] restores the original value.
- *
- * Usage:
- * Compress<long long> comp;
- * comp.add(a);
- * comp.add(b);
- * comp.add(x);
- * comp.build();
- * vector<int> ca = comp.compress(a);
- * long long original = comp[ca[0]];
- *
  * Time: O(N log N) to build, O(log N) per rank lookup.
  */
 #pragma once
@@ -22,7 +12,7 @@
 #include <concepts>
 #include <initializer_list>
 #include <iterator>
-// KACTL's all(x) macro otherwise expands std::views::all in libc++ headers.
+// Protect the template's all(x) macro while including <ranges>.
 #pragma push_macro("all")
 #undef all
 #include <ranges>
@@ -33,7 +23,7 @@ template<class T>
 struct Compress {
 	Compress() = default;
 
-	explicit Compress(const std::vector<T>& a) { add(a); build(); }
+	explicit Compress(const vector<T>& a) { add(a); build(); }
 
 	void add(const T& x) { assert(!ok); v.push_back(x); }
 
@@ -43,18 +33,19 @@ struct Compress {
 		v.insert(v.end(), l, r);
 	}
 
-	template<std::ranges::input_range R>
-	requires std::convertible_to<std::ranges::range_reference_t<R>, T>
+	template<ranges::input_range R>
+	requires convertible_to<ranges::range_reference_t<R>, T>
 	void add(const R& a) {
-		add(std::ranges::begin(a), std::ranges::end(a));
+		assert(!ok);
+		ranges::copy(a, back_inserter(v));
 	}
 
-	void add(std::initializer_list<T> a) { add(a.begin(), a.end()); }
+	void add(initializer_list<T> a) { add(a.begin(), a.end()); }
 
 	void build() {
 		assert(!ok);
-		std::sort(v.begin(), v.end());
-		v.erase(std::unique(v.begin(), v.end()), v.end());
+		sort(v.begin(), v.end());
+		v.erase(unique(v.begin(), v.end()), v.end());
 		ok = true;
 	}
 
@@ -65,13 +56,13 @@ struct Compress {
 	// Number of registered values strictly smaller than x.
 	int lower_rank(const T& x) const {
 		assert(ok);
-		return (int)(std::lower_bound(v.begin(), v.end(), x) - v.begin());
+		return (int)(lower_bound(v.begin(), v.end(), x) - v.begin());
 	}
 
 	// Number of registered values smaller than or equal to x.
 	int upper_rank(const T& x) const {
 		assert(ok);
-		return (int)(std::upper_bound(v.begin(), v.end(), x) - v.begin());
+		return (int)(upper_bound(v.begin(), v.end(), x) - v.begin());
 	}
 
 	bool contains(const T& x) const {
@@ -95,27 +86,42 @@ struct Compress {
 
 	const T& operator[](int b) const { return value(b); }
 
-	template<std::ranges::input_range R>
-	requires std::convertible_to<std::ranges::range_reference_t<R>, T>
-	std::vector<int> compress(const R& a) const {
+	template<ranges::input_range R>
+	requires convertible_to<ranges::range_reference_t<R>, T>
+	vector<int> compress(const R& a) const {
 		assert(ok);
-		std::vector<int> res;
-		for (auto it = std::ranges::begin(a); it != std::ranges::end(a); ++it)
-			res.push_back(rank(*it));
+		vector<int> res;
+		for (const T& x : a) res.push_back(rank(x));
 		return res;
 	}
 
-	std::vector<T> restore(const std::vector<int>& b) const {
+	vector<T> restore(const vector<int>& b) const {
 		assert(ok);
-		std::vector<T> res;
+		vector<T> res;
 		res.reserve(b.size());
 		for (int i : b) res.push_back(value(i));
 		return res;
 	}
 
-	const std::vector<T>& values() const { assert(ok); return v; }
+	const vector<T>& values() const { assert(ok); return v; }
 
 private:
-	std::vector<T> v;
+	vector<T> v;
 	bool ok = false;
 };
+
+/* 用例（main 内）
+vl a{50, -2, 50}, b{12};
+
+// 1配列だけなら、ソートしたコピーで順位を引く。
+vl xs = a;
+sort(all(xs)); xs.erase(unique(all(xs)), xs.end());
+int i = lower_bound(all(xs), 50) - xs.begin(); // 1
+
+// 複数の配列に共通の順位を付ける場合。
+Compress<ll> c;
+c.add(a); c.add(b);
+c.build();
+vi ca = c.compress(a); // {2, 0, 2}
+ll x = c[ca[0]];        // 50
+*/

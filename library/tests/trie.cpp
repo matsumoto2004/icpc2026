@@ -1,11 +1,10 @@
-#include "../string/trie.hpp"
-
 #include <iostream>
 #include <map>
 #include <random>
 #include <set>
 
 using namespace std;
+#include "../string/trie.hpp"
 
 int main() {
 	Trie trie;

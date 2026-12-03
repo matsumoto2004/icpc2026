@@ -22,13 +22,13 @@ struct Trie {
 	enum { alpha = 26, first = 'a' }; // change this!
 	struct Node {
 		int next[alpha], cnt = 0;
-		Node() { std::fill(next, next + alpha, -1); }
+		Node() { fill(next, next + alpha, -1); }
 	};
-	std::vector<Node> N;
+	vector<Node> N;
 
 	Trie() : N(1) {}
 
-	int insert(const std::string& s) {
+	int insert(const string& s) {
 		int n = 0;
 		for (unsigned char c : s) {
 			int i = c - first;
@@ -45,7 +45,7 @@ struct Trie {
 		return n;
 	}
 
-	int find(const std::string& s) const {
+	int find(const string& s) const {
 		int n = 0;
 		for (unsigned char c : s) {
 			int i = c - first;
@@ -56,10 +56,22 @@ struct Trie {
 		return n;
 	}
 
-	int count(const std::string& s) const {
+	int count(const string& s) const {
 		int n = find(s);
 		return n == -1 ? 0 : N[n].cnt;
 	}
 
-	bool contains(const std::string& s) const { return count(s) != 0; }
+	bool contains(const string& s) const { return count(s) != 0; }
 };
+
+/* 用例（main 内）
+Trie trie;
+int v = trie.insert("apple"); // 終端ノードの番号を返す
+trie.insert("apple");        // 重複も登録できる
+trie.insert("app");
+cout << trie.contains("apple") << '\n'; // 1（完全一致）
+cout << trie.count("apple") << '\n';    // 2（登録回数）
+cout << trie.contains("ap") << '\n';    // 0（単語としては未登録）
+cout << (trie.find("ap") != -1) << '\n'; // 1（接頭辞として存在）
+cout << trie.N[v].cnt << '\n';           // 2（終端の登録回数）
+*/

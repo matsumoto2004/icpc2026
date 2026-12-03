@@ -9,48 +9,53 @@
 namespace debug_detail {
 
 template<class A, class B>
-void print(const std::pair<A, B>& a);
+void print(const pair<A, B>& a);
 
 template<class T>
-void print(const std::vector<T>& v);
+void print(const vector<T>& v);
 
 template<class T>
 void print(const T& a) {
-	if constexpr (requires { std::cerr << a; }) {
-		std::cerr << a;
+	if constexpr (requires { cerr << a; }) {
+		cerr << a;
 	} else if constexpr (requires { a.x; }) {
 		// KACTL's Mod exposes x but has no stream insertion operator.
-		static_assert(std::is_arithmetic_v<decltype(a.x)>);
-		std::cerr << a.x;
+		static_assert(is_arithmetic_v<decltype(a.x)>);
+		cerr << a.x;
 	} else {
 		static_assert(sizeof(T) == 0, "Unsupported debug value type");
 	}
 }
 
 template<class A, class B>
-void print(const std::pair<A, B>& a) {
-	std::cerr << '(';
+void print(const pair<A, B>& a) {
+	cerr << '(';
 	print(a.first);
-	std::cerr << ", ";
+	cerr << ", ";
 	print(a.second);
-	std::cerr << ')';
+	cerr << ')';
 }
 
 template<class T>
-void print(const std::vector<T>& v) {
-	std::cerr << '[';
+void print(const vector<T>& v) {
+	cerr << '[';
 	for (int i = 0; i < (int)v.size(); ++i) {
-		if (i) std::cerr << ", ";
+		if (i) cerr << ", ";
 		print(v[i]);
 	}
-	std::cerr << ']';
+	cerr << ']';
 }
 
 } // namespace debug_detail
 
 #ifdef LOCAL
 #define debug(x) \
-	(std::cerr << #x << " = ", debug_detail::print(x), std::cerr << '\n')
+	(cerr << #x << " = ", debug_detail::print(x), cerr << '\n')
 #else
 #define debug(x) ((void)0)
 #endif
+
+/* 用例（main 内。-DLOCAL で表示する）
+vi a{2, 3};
+debug(a); // a = [2, 3]
+*/

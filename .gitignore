@@ -6,6 +6,12 @@
 !/template.cpp
 !/library/
 !/kactl/
+!/output/
+/output/*
+!/output/pdf/
+/output/pdf/*
+!/output/pdf/personal-kactl.pdf
+!/output/pdf/yunlin-kactl.pdf
 
 # Personal workspace (shared code lives in template.cpp and library/)
 /problems/
@@ -48,5 +54,6 @@ stress/generated/
 stress/failures/
 
 # Temporary files
+__pycache__/
 *.tmp
 *.log

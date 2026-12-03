@@ -1,0 +1,90 @@
+\documentclass[9pt,a4paper,notitlepage]{extreport}
+\usepackage[T1]{fontenc}
+\usepackage{luatexja}
+\usepackage{shellesc}
+\usepackage{etoolbox}
+\newcount\pdfsuppresswarningpagegroup
+\usepackage{kactlpkg}
+
+\kactlcontentdir{content}
+\university{ICPC}{}{}
+\hypersetup{pdftitle={Personal KACTL},hypertexnames=false}
+\setlength{\emergencystretch}{1em}
+\lstset{literate={^}{\caret}{1} {~}{\tilde}{1} {\{}{\nicelbrace}{1} {\}}{\nicerbrace}{1}
+  {KACTLExampleStart}{{\texttt{/*}}}{2} {KACTLExampleEnd}{{\texttt{*/}}}{2}
+  {pKACTLLinkCutPage}{{p\pageref{listing:link-cut-tree}}}{3}}
+
+\begin{document}
+\ifdefined\YunlinEdition
+\input{yunlin.tex}
+\else
+\begin{titlepage}
+  \thispagestyle{empty}
+  \centering
+  \vspace*{5.5cm}
+  {\fontsize{54}{60}\selectfont\bfseries Personal KACTL\par}
+  \vspace{0.7cm}
+  {\Large 競技プログラミング ライブラリ・用例集\par}
+  \vfill
+  {\large \href{https://github.com/kth-competitive-programming/kactl}{KTH Algorithm Competition Template Library}\par}
+  \smallskip
+  {\large ICPC Templates \& Library\par}
+  \url{https://github.com/matsumoto2004/icpc2026}\par
+  \vspace*{1.5cm}
+\end{titlepage}
+
+\begin{multicols*}{3}
+  \thispagestyle{fancy}
+  \setcounter{tocdepth}{0}
+  \tableofcontents
+  \kactlchapter{contest}
+  \kactlchapter{math}
+  \kactlchapter{data-structures}
+  \kactlchapter{numerical}
+  \kactlchapter{number-theory}
+  \kactlchapter{combinatorial}
+  \kactlchapter{graph}
+  \kactlchapter{geometry}
+  \kactlchapter{strings}
+  \kactlchapter{various}
+  \kactlchapter{personal}
+  {\let\clearpage\relax\kactlchapter{appendix}}
+  \columnbreak
+  \begingroup\setlength{\parfillskip}{0pt plus 1fil}
+  \noindent\begin{minipage}[t]{\linewidth}
+  \raggedright
+  {\large\bfseries 入力範囲と型の注意\par}\smallskip
+  \small
+  \setlength{\parindent}{0pt}\setlength{\parskip}{3pt}
+  \textbf{遅延セグ木（KACTL版）}\quad 区間外の最大値は $-10^9$、
+  代入待ちなしの印は $10^9$。値が $-10^9$ を下回る場合や、
+  代入タグが $10^9$ になる場合は自作の \texttt{LazySeg} を使える。\par
+  \textbf{最小費用流}\quad 最後に順辺と逆辺の費用を足して2で割る。
+  答えが \texttt{ll} に収まっても、その2倍や途中和があふれる場合は
+  \texttt{totcost} と乗算を符号付き \texttt{\_\_int128} にする。\par
+  \textbf{剰余乗算・素数判定}\quad
+  \texttt{LDBL\_MANT\_DIG == 53} の環境では、掲載版の
+  \texttt{modmul} の保証範囲は法 $M<2^{52}$。それ以上なら
+  符号なし128ビットで積を取ってから剰余を取る。\par
+  \textbf{Li Chao Tree}\quad $ax+b$ が収まっても $ax$ が途中で
+  あふれることがある。64ビット整数の直線では、乗算前に
+  $a$ を \texttt{\_\_int128} に変換する。\par
+  \textbf{多項係数}\quad 最終値が \texttt{ll} に収まっても、割る前の
+  $c\cdot m$ はあふれ得る。\texttt{multinomial} の乗算を128ビットにする。\par
+  \textbf{高速入力}\quad \texttt{readInt()} は \texttt{INT\_MAX} 付近で
+  途中計算があふれる。\texttt{int} の全範囲を読むなら
+  \texttt{cin} を使う。\par
+  \textbf{Suffix Array（KACTL版）}\quad \texttt{char} が符号付きの環境で
+  \texttt{0x80} 以上のバイトを含むと、初期順位が負になる。
+  バイト列には自作版を使うと、値0も扱える。\par
+  \textbf{NTT（法 $998244353$）}\quad 結果長 $s=2^{23}$ のとき、
+  掲載版の \texttt{conv} は変換長に $2^{24}$ を選ぶ。
+  \texttt{n = bit\_ceil((unsigned)s)} とすれば上限の $2^{23}$ まで使える。\par
+  \textbf{座標圧縮}\quad \texttt{Compress<bool>} で値を取り出すと
+  一時値への参照になる。0と1には \texttt{int} を使う。\par
+  \end{minipage}\par\endgroup
+\end{multicols*}
+\clearpage
+\input{cpp-reference.tex}
+\fi
+\end{document}

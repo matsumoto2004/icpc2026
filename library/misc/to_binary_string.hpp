@@ -11,19 +11,22 @@
 #include <string>
 #include <type_traits>
 
-template<std::integral T>
-requires (!std::same_as<std::remove_cv_t<T>, bool>)
-std::string to_binary_string(T v, int w = 0) {
+template<integral T>
+requires (!same_as<remove_cv_t<T>, bool>)
+string to_binary_string(T v, int w = 0) {
 	assert(w >= 0);
-	if constexpr (std::signed_integral<T>) assert(v >= 0);
-	using U = std::make_unsigned_t<T>;
-	U x = (U)v;
-	std::string s;
+	if constexpr (signed_integral<T>) assert(v >= 0);
+	auto x = v;
+	string s;
 	do {
 		s.push_back(char('0' + x % 2));
 		x /= 2;
 	} while (x);
 	while ((int)s.size() < w) s.push_back('0');
-	std::reverse(s.begin(), s.end());
+	reverse(s.begin(), s.end());
 	return s;
 }
+
+/* 用例（main 内）
+string s = to_binary_string(5, 5); // "00101"
+*/

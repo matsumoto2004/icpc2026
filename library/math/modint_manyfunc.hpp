@@ -34,7 +34,7 @@ struct Mod {
 	}
 
 	Mod& operator*=(Mod b) {
-		x = (int)((long long)x * b.x % MOD);
+		x = 1LL * x * b.x % MOD;
 		return *this;
 	}
 

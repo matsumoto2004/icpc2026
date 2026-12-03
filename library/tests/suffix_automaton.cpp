@@ -4,9 +4,8 @@
 #include <string>
 #include <vector>
 
-#include "../string/suffix_automaton.hpp"
-
 using namespace std;
+#include "../string/suffix_automaton.hpp"
 
 void check(const SuffixAutomaton& sam, const string& s) {
 	map<string, long long> expected;

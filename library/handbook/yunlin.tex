@@ -1,0 +1,51 @@
+% Use KACTL's published chapter order and its standard listing size.
+\hypersetup{pdftitle={ICPC Asia Yunlin | Team Notebook}}
+\lhead{Yunlin}\rhead{\thepage}
+\begin{multicols*}{3}
+\setcounter{tocdepth}{0}
+\tableofcontents
+\thispagestyle{fancy}
+\kactlchapter{contest}
+\kactlchapter{math}
+\kactlchapter{data-structures}
+\kactlcontentdir{content/personal}
+\kactlimport{lazy_seg.hpp}
+区間アフィン変換・区間和の設定例は p.\pageref{yunlin:affine} 参照。
+\kactlcontentdir{content}
+\kactlchapter{numerical}
+\kactlchapter{number-theory}
+\kactlchapter{combinatorial}
+\kactlchapter{graph}
+\kactlchapter{geometry}
+\kactlchapter{strings}
+\kactlchapter{various}
+\section*{重み付きUnion-Find}
+\kactlcontentdir{content/personal}
+\kactlimport{weighted_uf.hpp}
+\subsection*{LazySeg の区間アフィン変換・区間和}
+\phantomsection\label{yunlin:affine}
+各要素を $x\gets ax+b\pmod{998244353}$ に更新する。
+初期値と係数は $[0,998244353)$。\texttt{comp(f,g)} は $f(g(x))$。
+\begin{lstlisting}
+struct AffineSum {
+    static constexpr ll mod = 998244353;
+    using S = ll;
+    struct F { ll a, b; };
+    static S e() { return 0; }
+    static S op(S x, S y) { return (x + y) % mod; }
+    static S map(F f, S sum, int len) {
+        return (f.a * sum + f.b * len) % mod;
+    }
+    static F comp(F f, F g) {
+        return {f.a * g.a % mod, (f.a*g.b + f.b) % mod};
+    }
+};
+// main
+LazySeg<AffineSum> seg(vl{1, 2, 3, 4});
+seg.apply(0, 4, {2, 1});
+seg.apply(0, 4, {3, 4});
+assert(seg.query(1, 3) == 44); // 19 + 25
+\end{lstlisting}
+\end{multicols*}
+\clearpage
+\input{cpp-reference.tex}

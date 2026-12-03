@@ -18,18 +18,18 @@
 struct SuffixAutomaton {
 	struct State {
 		int len = 0, link = -1, cnt = 0;
-		std::map<char, int> next;
+		map<char, int> next;
 	};
-	std::vector<State> st;
+	vector<State> st;
 	int last = 0;
 
-	explicit SuffixAutomaton(const std::string& s = "") : st(1) {
+	explicit SuffixAutomaton(const string& s = "") : st(1) {
 		st.reserve(2 * s.size() + 1);
 		for (char c : s) extend(c);
 	}
 
 	int extend(char c) {
-		int cur = (int)st.size(), p = last;
+		int cur = st.size(), p = last;
 		st.push_back({});
 		st[cur].len = st[last].len + 1;
 		st[cur].cnt = 1;
@@ -42,7 +42,7 @@ struct SuffixAutomaton {
 			int q = st[p].next[c];
 			if (st[p].len + 1 == st[q].len) st[cur].link = q;
 			else {
-				int clone = (int)st.size();
+				int clone = st.size();
 				st.push_back(st[q]);
 				st[clone].len = st[p].len + 1;
 				st[clone].cnt = 0;
@@ -59,7 +59,7 @@ struct SuffixAutomaton {
 	}
 
 	// State reached by pattern, or -1 if pattern is not a substring.
-	int find(const std::string& pattern) const {
+	int find(const string& pattern) const {
 		int v = 0;
 		for (char c : pattern) {
 			auto it = st[v].next.find(c);
@@ -69,7 +69,7 @@ struct SuffixAutomaton {
 		return v;
 	}
 
-	bool contains(const std::string& pattern) const { return find(pattern) != -1; }
+	bool contains(const string& pattern) const { return find(pattern) != -1; }
 
 	// Number of distinct nonempty substrings.
 	long long distinct_substrings() const {
@@ -81,10 +81,10 @@ struct SuffixAutomaton {
 
 	// res[find(pattern)] is its occurrence count, including overlaps.
 	// Check find(pattern) != -1 before indexing. res[0] counts the empty string.
-	std::vector<long long> occurrences() const {
+	vector<long long> occurrences() const {
 		int n = st[last].len, m = (int)st.size();
-		std::vector<int> bucket(n + 1), ord(m);
-		std::vector<long long> res(m);
+		vector<int> bucket(n + 1), ord(m);
+		vector<long long> res(m);
 		for (const auto& s : st) ++bucket[s.len];
 		for (int i = 1; i <= n; ++i) bucket[i] += bucket[i - 1];
 		for (int v = 0; v < m; ++v) {
@@ -95,7 +95,20 @@ struct SuffixAutomaton {
 			int v = ord[i];
 			res[st[v].link] += res[v];
 		}
-		res[0] = (long long)n + 1;
+		res[0] = 1LL + n;
 		return res;
 	}
 };
+
+/* 用例（main 内）
+SuffixAutomaton sam("ababa");
+cout << sam.contains("bab") << '\n';       // 1（部分文字列として存在）
+cout << sam.distinct_substrings() << '\n'; // 9（空文字列を除く種類数）
+
+auto cnt = sam.occurrences();
+int v = sam.find("aba");
+cout << (v == -1 ? 0LL : cnt[v]) << '\n';  // 2（重なりも数える）
+
+sam.extend('c'); // 末尾に1文字追加。空のsamから1文字ずつ構築してもよい。
+cnt = sam.occurrences(); // 追加後に出現回数を使うなら計算し直す。
+*/

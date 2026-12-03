@@ -28,8 +28,9 @@ using Mod = extended::Mod;
 constexpr int combination_mod = Mod::MOD;
 #endif
 #include "library/math/combination.hpp"
+#include "library/data_structure/coordinate_compression.hpp"
 #include "library/data_structure/inversion_count.hpp"
-#include "library/data_structure/generic_lazy_segment_tree.hpp"
+#include "library/data_structure/lazy_seg.hpp"
 #include "library/graph/euler_tour.hpp"
 #include "library/graph/rerooting.hpp"
 #include "library/misc/random.hpp"
@@ -55,9 +56,8 @@ struct SumPolicy {
 	using F = KMod;
 	static S op(S a, S b) { return a + b; }
 	static S e() { return 0; }
-	static S mapping(F f, S x) { return f * x; }
-	static F composition(F f, F g) { return f * g; }
-	static F id() { return 1; }
+	static S map(F f, S x, int) { return f * x; }
+	static F comp(F f, F g) { return f * g; }
 };
 
 struct TreePolicy {
@@ -104,7 +104,7 @@ int main() {
 	Matrix<Mint, 2> matrix;
 	matrix.d = {{{1, 1}, {1, 0}}};
 	assert((matrix ^ 10).d[0][1].x == 55 % m);
-	LazySegmentTree<SumPolicy> seg(vector<KMod>{1, 2, 3});
+	LazySeg<SumPolicy> seg(vector<KMod>{1, 2, 3});
 	seg.apply(0, 2, KMod(3));
 	assert(seg.query(0, 3).x == 12);
 	Rerooting<TreePolicy> tree(3);

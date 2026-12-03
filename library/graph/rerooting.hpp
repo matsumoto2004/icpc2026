@@ -35,10 +35,10 @@ struct Rerooting {
 	int n;
 	int edge_count = 0;
 	M policy;
-	std::vector<std::vector<Edge>> graph;
+	vector<vector<Edge>> graph;
 
 	explicit Rerooting(int n, M m = M{})
-		: n(n), policy(std::move(m)), graph(n) {
+		: n(n), policy(move(m)), graph(n) {
 		assert(n > 0);
 	}
 
@@ -51,16 +51,16 @@ struct Rerooting {
 		++edge_count;
 	}
 
-	std::vector<DP> solve(int r = 0) const {
+	vector<DP> solve(int r = 0) const {
 		assert(0 <= r && r < n);
 		assert(edge_count == n - 1);
 		const auto& g = graph;
 		const auto& m = policy;
 
-		std::vector<int> par(n, -1), ord;
+		vector<int> par(n, -1), ord;
 		ord.reserve(n);
 		par[r] = r;
-		std::vector<int> st = {r};
+		vector<int> st = {r};
 		while (!st.empty()) {
 			int v = st.back();
 			st.pop_back();
@@ -75,7 +75,7 @@ struct Rerooting {
 		}
 		assert((int)ord.size() == n);
 
-		std::vector<DP> dn(n, m.identity());
+		vector<DP> dn(n, m.identity());
 		for (int i = n - 1; i >= 0; --i) {
 			int v = ord[i];
 			DP x = m.identity();
@@ -88,9 +88,9 @@ struct Rerooting {
 			dn[v] = m.add_vertex(x, v);
 		}
 
-		std::vector<DP> up(n, m.identity()), ans(n, m.identity()), pre;
+		vector<DP> up(n, m.identity()), ans(n, m.identity()), pre;
 		for (int v : ord) {
-			int d = (int)g[v].size();
+			int d = g[v].size();
 			auto get = [&](int i) {
 				const Edge& e = g[v][i];
 				int u = e.to;
@@ -120,3 +120,20 @@ struct Rerooting {
 		return ans;
 	}
 };
+
+/* 用例（全頂点からの距離和。Dist は main の前に置く）
+struct Dist {
+	struct DP { ll sum, cnt; };
+	using Edge = ll;
+	DP identity() const { return {0, 0}; }
+	DP merge(DP a, DP b) const { return {a.sum + b.sum, a.cnt + b.cnt}; }
+	DP add_edge(DP a, const Edge& w, int, int) const { return {a.sum + w * a.cnt, a.cnt}; }
+	DP add_vertex(DP a, int) const { return {a.sum, a.cnt + 1}; }
+};
+
+// main 内。重み付きの木 0 --2-- 1 --3-- 2。
+Rerooting<Dist> dp(3);
+dp.add_edge(0, 1, 2); dp.add_edge(1, 2, 3);
+auto ans = dp.solve();
+// ans[v].sum が v からの距離和。順に 7, 5, 8。
+*/

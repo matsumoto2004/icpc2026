@@ -13,10 +13,10 @@
 
 struct EulerTour {
 	int n;
-	std::vector<int> in, out, parent, depth, order;
+	vector<int> in, out, parent, depth, order;
 
-	explicit EulerTour(const std::vector<std::vector<int>>& g, int r = 0)
-		: n((int)g.size()), in(n, -1), out(n, -1),
+	explicit EulerTour(const vector<vector<int>>& g, int r = 0)
+		: n(g.size()), in(n, -1), out(n, -1),
 		  parent(n, -1), depth(n) {
 		assert(0 <= r && r < n);
 		order.reserve(n);
@@ -24,7 +24,7 @@ struct EulerTour {
 		in[r] = 0;
 		order.push_back(r);
 
-		std::vector<std::pair<int, int>> st = {{r, 0}};
+		vector<pair<int, int>> st = {{r, 0}};
 		while (!st.empty()) {
 			int v = st.back().first;
 			int& i = st.back().second;
@@ -46,7 +46,7 @@ struct EulerTour {
 		assert((int)order.size() == n);
 	}
 
-	std::pair<int, int> subtree_range(int v) const {
+	pair<int, int> subtree_range(int v) const {
 		assert(0 <= v && v < n);
 		return {in[v], out[v]};
 	}
@@ -56,3 +56,10 @@ struct EulerTour {
 		return out[v] - in[v];
 	}
 };
+
+/* 用例（main 内。根 0 の無向木）
+vector<vi> g{{1}, {0, 2}, {1}};
+EulerTour et(g);
+auto [l, r] = et.subtree_range(1); // {1, 3}
+// et.order[l..r) == {1, 2} が頂点 1 の部分木。
+*/

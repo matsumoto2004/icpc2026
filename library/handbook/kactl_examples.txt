@@ -1,0 +1,731 @@
+@@ combinatorial/IntPerm.h
+vi p{1, 0, 2}; // 0..n-1 の順列。返り値は int に収める。
+int id = permToInt(p);
+
+@@ combinatorial/multinomial.h
+vi k{2, 1, 2}; // AABCC の並べ方
+ll ways = multinomial(k); // 30
+
+@@ data-structures/OrderStatisticTree.h
+Tree<int> s; // GNU PBDS。同じ値を複数持つなら Tree<pii>。
+s.insert(10); s.insert(30);
+int x = *s.find_by_order(1); // 30。0 始まり。
+int k = s.order_of_key(30); // 1。30 未満の個数。
+
+@@ data-structures/HashMap.h
+++h[42]; // ll -> int。未登録キーは 0 で初期化。
+auto it = h.find(42); // it != h.end() なら it->second == 1
+
+@@ data-structures/SegmentTree.h
+// 区間境界探索。必要な関数を Tree 内に追加する。
+// g(unit) は true。区間を広げて false になったら以後も false。
+// query と二分探索で各 O(log^2 N)。n は任意。
+template<class G>
+int max_right(int l, G g) {
+    assert(0 <= l && l <= n && g(unit));
+    int a = l, b = n;
+    while (a < b) {
+        int m = a + (b - a + 1) / 2;
+        if (g(query(l, m))) a = m;
+        else b = m - 1;
+    }
+    return a; // g(query(l, r)) が true になる最大の r
+}
+template<class G>
+int min_left(int r, G g) {
+    assert(0 <= r && r <= n && g(unit));
+    int a = 0, b = r;
+    while (a < b) {
+        int m = a + (b - a) / 2;
+        if (g(query(m, r))) b = m;
+        else a = m + 1;
+    }
+    return a; // g(query(l, r)) が true になる最小の l
+}
+// main 内。最大値用の Tree で 4 未満の区間を探す。
+Tree seg(3);
+seg.update(0, 4); seg.update(1, 1); seg.update(2, 7);
+int mx = seg.query(0, 2); // 4
+auto ok = [](int v) { return v < 4; };
+int r = seg.max_right(1, ok); // 2。[1, 2) まで
+int l = seg.min_left(2, ok);  // 1。[1, 2) まで
+
+// 非負の区間和で左から累積和が k 以上になる最初の位置。
+// Tree 内の unit を 0、f(a,b) を a+b に変更して kth を追加。
+// O(log N)。容量 n は 2 のべき乗。
+int kth(T k) {
+    assert(1 <= k && k <= s[1]);
+    int p = 1;
+    while (p < n) {
+        if (k <= s[2*p]) p *= 2;
+        else { k -= s[2*p]; p = 2*p+1; }
+    }
+    return p - n;
+}
+// main 内。余った葉は 0 のまま。
+Tree sum(4);
+sum.update(0, 1); sum.update(2, 1);
+int second = sum.kth(2); // 2
+
+@@ data-structures/LazySegmentTree.h
+vi a{1, 4, 2};
+Node seg(a, 0, sz(a));
+seg.add(0, 2, 3); // {4, 7, 2}
+seg.set(1, 3, 0); // {4, 0, 0}
+int mx = seg.query(0, 3); // 4
+// 値は -1e9 以上。代入タグは加算後も 1e9 を避ける。
+
+@@ data-structures/UnionFindRollback.h
+RollbackUF uf(3);
+int saved = uf.time();
+uf.join(0, 1);
+uf.rollback(saved); // 0 と 1 は再び別成分
+
+@@ data-structures/SubMatrix.h
+vector<vi> a{{1, 2, 3}, {4, 5, 6}};
+SubMatrix<int> s(a);
+int x = s.sum(0, 1, 2, 3); // 16。行 [0,2)、列 [1,3)。
+
+@@ data-structures/Matrix.h
+Matrix<ll, 2> fib;
+fib.d = {{{1, 1}, {1, 0}}};
+auto ans = (fib ^ 5) * array<ll, 2>{1, 0}; // {8, 5}
+
+@@ data-structures/LineContainer.h
+LineContainer hull;
+hull.add(2, 1); hull.add(-1, 4);
+ll y = hull.query(3); // 7 = max(2*3+1, -3+4)
+
+@@ data-structures/Treap.h
+Node* t = ins(nullptr, new Node(10), 0);
+t = ins(t, new Node(20), 1);
+auto [left, right] = split(t, 1); // 先頭 1 要素で分割
+t = merge(left, right); // {10, 20}
+
+@@ data-structures/FenwickTree.h
+FT bit(5);
+bit.update(2, 4); // a[2] += 4
+ll x = bit.query(3) - bit.query(1); // sum [1,3) = 4
+int p = bit.lower_bound(4); // 2。各要素が非負のとき。
+
+@@ data-structures/FenwickTree2d.h
+FT2 bit(4);
+bit.fakeUpdate(1, 7); // 更新される全座標を事前登録
+bit.init();
+bit.update(1, 7, 5);
+ll s = bit.query(2, 8); // 5。x < 2 かつ y < 8。
+
+@@ data-structures/RMQ.h
+RMQ rmq(vi{4, 2, 9});
+int mn = rmq.query(0, 2); // 2。空区間は不可。
+
+@@ data-structures/MoQueries.h
+// 例は区間和。a と sum を add/del/calc から参照可能にする。
+// add(i,end): sum += a[i]; del(i,end): sum -= a[i];
+// calc(): return sum; 区間の初期状態は空。
+vi ans = mo({{0, 3}, {1, 2}}); // [l,r)。入力順に返る。
+
+@@ graph/BellmanFord.h
+vector<Node> nodes(3);
+vector<Ed> edges{{0, 1, 2}, {1, 2, -4}};
+bellmanFord(nodes, edges, 0); // nodes[2].dist == -2
+
+@@ graph/FloydWarshall.h
+vector<vl> d{{0, 2, inf}, {inf, 0, -4}, {inf, inf, 0}};
+floydWarshall(d); // d[0][2] == -2。対角は初期値 0。
+
+@@ graph/TopoSort.h
+vector<vi> g{{1, 2}, {2}, {}};
+vi order = topoSort(g); // {0, 1, 2}
+bool dag = order.size() == g.size();
+
+@@ graph/PushRelabel.h
+PushRelabel flow(3);
+flow.addEdge(0, 1, 5); flow.addEdge(1, 2, 3);
+ll f = flow.calc(0, 2); // 3。各辺の残余容量は g[u][i].c。
+
+@@ graph/MinCostMaxFlow.h
+MCMF flow(3);
+flow.addEdge(0, 1, 5, 2); // from, to, capacity, cost
+flow.addEdge(1, 2, 3, 1);
+// 費用に負値があれば先に flow.setpi(0)。
+auto [f, cost] = flow.maxflow(0, 2); // {3, 9}
+// 費用は二重集計。大きければ積も累積も __int128。
+
+@@ graph/EdmondsKarp.h
+vector<unordered_map<int, ll>> cap(3);
+cap[0][1] = 5; cap[1][2] = 3;
+ll f = edmondsKarp(cap, 0, 2); // 3。cap は残余容量になる。
+
+@@ graph/MinCut.h
+PushRelabel flow(2); // PushRelabel.h
+flow.addEdge(0, 1, 3);
+flow.calc(0, 1);
+bool source_side = flow.leftOfMinCut(0); // true
+
+@@ graph/GlobalMinCut.h
+vector<vi> cap{{0, 2, 1}, {2, 0, 5}, {1, 5, 0}};
+auto [w, side] = globalMinCut(cap); // w == 3。side は片側。
+
+@@ graph/GomoryHu.h
+vector<Edge> g{{0, 1, 2}, {1, 2, 5}};
+auto tree = gomoryHu(3, g); // 各要素は {u,v,容量}
+// 0 と 2 の最小カット容量は木上の経路の最小値 2。
+
+@@ graph/HopcroftKarp.h
+vector<vi> g{{0, 1}, {0}}; // 左から右への隣接リスト
+vi right(2, -1);
+int cnt = hopcroftKarp(g, right); // 2。right == {1, 0}。
+
+@@ graph/DFSMatching.h
+vector<vi> g{{0, 1}, {0}};
+vi right(2, -1);
+int cnt = dfsMatching(g, right); // 2。right[j] は相手の左頂点。
+
+@@ graph/MinimumVertexCover.h
+vector<vi> g{{0, 1}, {0, 1}};
+vi v = cover(g, 2, 2); // 頂点被覆の大きさは 2。
+// 左頂点は [0,n)、右頂点 j は n+j。
+
+@@ graph/WeightedMatching.h
+vector<vl> cost{{3, 1, 4}, {2, 5, 6}};
+auto [sum, match] = weightedMatching(cost); // {3, {1, 0}}
+
+@@ graph/GeneralMatching.h
+vector<pii> edges{{0, 1}, {1, 2}, {2, 0}};
+auto m = generalMatching(3, edges); // 辺 1 本のマッチング
+// MatrixInverse-mod.h と、その ModPow.h が必要。
+
+@@ graph/SCC.h
+vector<vi> g{{1}, {0, 2}, {}};
+vector<vi> groups;
+scc(g, [&](vi& vs) { groups.push_back(vs); });
+bool same = comp[0] == comp[1]; // true
+int cnt = ncomps; // 2。groups は逆トポロジカル順。
+
+@@ graph/BiconnectedComponents.h
+ed = {{{1,0}, {2,2}}, {{0,0}, {2,1}},
+      {{1,1}, {0,2}, {3,3}}, {{2,3}}};
+vector<vi> groups;
+bicomps([&](const vi& ids) { groups.push_back(ids); });
+// 三角形の辺 ID {0,1,2} が 1 組。橋 3 は通知されない。
+
+@@ graph/2sat.h
+TwoSat sat(2);
+sat.either(0, ~1); // x0 OR (NOT x1)
+sat.setValue(1);
+if (sat.solve()) assert(sat.values[0] == 1);
+
+TwoSat limit(3);
+limit.atMostOne({0, 1, 2}); // x0, x1, x2 のうち真は高々 1 個
+
+@@ graph/EulerWalk.h
+vector<vector<pii>> g = {{{1, 0}}, {{0, 0}, {2, 1}},
+                        {{1, 1}}}; // 無向辺の両方向に同じ ID
+vi path = eulerWalk(g, 2, 0); // {0, 1, 2}。閉路でなくても可。
+
+@@ graph/EdgeColoring.h
+vi color = edgeColoring(3, {{0, 1}, {1, 2}, {2, 0}});
+// color[i] は入力の i 番目の辺の色。三角形には 3 色。
+
+@@ graph/MaximalCliques.h
+vector<B> adj(3);
+adj[0][1] = adj[1][0] = 1;
+cliques(adj, [&](B vertices) { cout << vertices.count() << '\n'; });
+// 極大クリークは {0,1} と {2}。
+
+@@ graph/MaximumClique.h
+vb adj(3);
+adj[0][1] = adj[1][0] = 1;
+vi clique = Maxclique(adj).maxClique(); // 順不同で頂点 0, 1
+
+@@ graph/MaximumIndependentSet.h
+// MaximumClique.h。元のグラフが無向であること。
+vb adj(3); adj[0][1] = adj[1][0] = 1;
+vb complement(sz(adj));
+rep(i, 0, sz(adj)) rep(j, 0, sz(adj))
+    complement[i][j] = (i != j && !adj[i][j]);
+vi independent = Maxclique(complement).maxClique(); // 2 頂点
+
+@@ graph/BinaryLifting.h
+vi parent{0, 0, 1, 1}, depth{0, 1, 2, 2};
+auto up = treeJump(parent); // 根の親は根
+int ancestor = jmp(up, 2, 2); // 0
+int a = lca(up, depth, 2, 3); // 1
+
+@@ graph/LCA.h
+vector<vi> g{{1}, {0, 2, 3}, {1}, {1}};
+LCA q(g); // 根は 0
+int a = q.lca(2, 3); // 1
+
+@@ graph/CompressTree.h
+vector<vi> g{{1}, {0, 2, 3}, {1}, {1}};
+LCA orig(g);
+auto tree = compressTree(orig, {2, 3}); // 1 が追加される
+// tree[i] == {圧縮後の親, 元の頂点}。tree[0].first == 0。
+
+@@ graph/HLD.h
+vector<vi> g{{1}, {0, 2}, {1}};
+HLD<false> h(g); // 頂点に値を置く。既定値は -inf。
+rep(v, 0, 3) h.tree->set(h.pos[v], h.pos[v]+1, v);
+h.modifyPath(1, 2, 10);
+int mx = h.queryPath(0, 2); // 12
+// 辺に値を置くなら HLD<true>。辺の値は子の pos へ。
+
+@@ graph/LinkCutTree.h
+LinkCut forest(3);
+forest.link(0, 1); forest.link(1, 2);
+bool yes = forest.connected(0, 2); // true
+forest.cut(1, 2);
+bool no = forest.connected(0, 2); // false
+// パス集約・加算・k番目・部分木和は pKACTLLinkCutPage 参照。
+
+@@ graph/DirectedMST.h
+vector<Edge> edges{{0, 1, 2}, {0, 2, 5}, {1, 2, 1}};
+auto [w, parent] = dmst(3, 0, edges); // w == 3
+// w == -1 は構成失敗の返り値。負辺ありでは parent も確認。
+
+@@ strings/KMP.h
+vi pos = match("ababa", "aba"); // {0, 2}。重なりも列挙。
+// パターンは空でないものを使い、区切り文字にも注意。
+
+@@ strings/Zfunc.h
+vi z = Z("ababa"); // {0, 0, 3, 0, 1}
+int len = z[2]; // 接尾辞 s[2:] と文字列全体の LCP
+
+@@ strings/Manacher.h
+auto p = manacher("abba");
+int even = 2 * p[0][2]; // 4。中心は文字 1 と 2 の間。
+int odd = 2 * p[1][2] + 1; // 1。中心は文字 2。
+
+@@ strings/MinRotation.h
+string s = "baca";
+int k = minRotation(s); // 3
+rotate(s.begin(), s.begin() + k, s.end()); // "abac"
+
+@@ strings/SuffixArray.h
+SuffixArray s("aba");
+int first = s.sa[1]; // 2。sa[0] == 3 は空接尾辞。
+int common = s.lcp[2]; // 1。接尾辞 "a" と "aba"。
+
+@@ strings/SuffixTree.h
+auto [len, start] = SuffixTree::LCS("ababa", "bab");
+// len == 3。start は連結文字列内の開始位置。入力は小文字。
+
+@@ strings/Hashing.h
+string s = "ababa";
+HashInterval h(s);
+bool eq = h.hashInterval(0, 3) == h.hashInterval(2, 5);
+// true。衝突があり得るので確実性が必要なら KMP 等。
+
+@@ strings/AhoCorasick.h
+vector<string> p{"HE", "SHE"}; // 既定では大文字 A..Z
+AhoCorasick ac(p);
+vi end = ac.find("SHE"); // {-1, -1, 1}。最長一致の ID。
+auto start = ac.findAll(p, "SHE"); // start[0]={1}, start[1]={0}
+
+@@ geometry/Point.h
+Point<ll> a(3, 0), b(1, 2);
+ll cross = a.cross(b); // 6。正なら a から b へ反時計回り。
+ll d2 = (a - b).dist2(); // 8
+
+@@ geometry/lineDistance.h
+using P = Point<ll>;
+double d = lineDist(P(0, 0), P(3, 0), P(1, 2)); // +2
+// 有向直線の左側は正。通常の距離は abs(d)。
+
+@@ geometry/SegmentDistance.h
+double d = segDist(P(0, 0), P(2, 0), P(3, 0)); // 1
+// s, e, p の順。垂線の足が外なら端点までの距離。
+
+@@ geometry/SegmentIntersection.h
+using P = Point<double>;
+auto pts = segInter(P(0, 0), P(2, 2), P(0, 2), P(2, 0));
+// 交点 (1,1)。重複区間がある場合はその両端を返す。
+
+@@ geometry/lineIntersection.h
+using P = Point<double>;
+auto [kind, p] = lineInter(P(0, 0), P(2, 2),
+                           P(0, 2), P(2, 0));
+// kind=1: p=(1,1)。0 は平行、-1 は同一直線。
+
+@@ geometry/sideOf.h
+using P = Point<ll>;
+int side = sideOf(P(0, 0), P(2, 0), P(0, 1)); // +1
+// 左 +1、直線上 0、右 -1。
+
+@@ geometry/OnSegment.h
+using P = Point<ll>;
+bool yes = onSegment(P(0, 0), P(2, 2), P(1, 1)); // true
+// s, e, p の順。端点も含む。
+
+@@ geometry/linearTransformation.h
+P p = linearTransformation(P(0, 0), P(1, 0),
+                           P(2, 3), P(2, 5), P(2, 0));
+// (2,7)。最初の 2 点を次の 2 点に移す相似変換。
+
+@@ geometry/Angle.h
+vector<Angle> a{{0, 1}, {1, 0}, {-1, 0}, {0, -1}};
+sort(all(a)); // +x から反時計回り。零ベクトルは除く。
+int n = sz(a);
+rep(i, 0, n) a.push_back(a[i].t360());
+vi cnt(n);
+for (int i = 0, j = 0; i < n; ++i) {
+    j = max(j, i + 1);
+    while (a[j] < a[i].t180()) ++j;
+    cnt[i] = j - i - 1; // 各方向から反時計回りに 180 度未満
+}
+
+@@ geometry/CircleIntersection.h
+pair<P, P> pts;
+bool ok = circleInter(P(0, 0), P(2, 0), 2, 2, &pts);
+// ok なら (1, ±sqrt(3))。接する場合は同一点を 2 回返す。
+
+@@ geometry/CircleTangents.h
+using P = Point<double>;
+auto t = tangents(P(0, 0), 1, P(4, 0), 1); // 2 本の外公接線
+auto inner = tangents(P(0, 0), 1, P(4, 0), -1); // 内公接線
+
+@@ geometry/CirclePolygonIntersection.h
+vector<P> p{P(0, 0), P(2, 0), P(0, 2)};
+double a = circlePoly(P(0, 0), 1, p); // pi/4。反時計回り。
+
+@@ geometry/circumcircle.h
+P a(0, 0), b(2, 0), c(0, 2); // 3 点は非共線
+P center = ccCenter(a, b, c); // (1,1)
+double r = ccRadius(a, b, c); // sqrt(2)
+
+@@ geometry/MinimumEnclosingCircle.h
+auto [center, r] = mec({P(0, 0), P(4, 0), P(1, 1)});
+// center = (2,0), r = 2。点集合を空にしない。
+
+@@ geometry/InsidePolygon.h
+using P = Point<ll>;
+vector<P> p{P(0, 0), P(4, 0), P(0, 4)};
+bool yes = inPolygon(p, P(1, 1)); // true
+bool border = inPolygon(p, P(2, 2), false); // 境界も含む
+
+@@ geometry/PolygonArea.h
+using P = Point<ll>;
+vector<P> p{P(0, 0), P(4, 0), P(0, 3)};
+ll twice = polygonArea2(p); // 12。時計回りなら負。
+
+@@ geometry/PolygonCenter.h
+P c = polygonCenter({P(0, 0), P(3, 0), P(0, 3)});
+// (1,1)。面積が 0 でない多角形の重心。
+
+@@ geometry/PolygonCut.h
+vector<P> p{P(0, 0), P(4, 0), P(0, 4)};
+auto right = polygonCut(p, P(2, 0), P(2, 4));
+// 有向直線の右側、ここでは x >= 2 が残る。
+
+@@ geometry/ConvexHull.h
+vector<P> p{P(0, 0), P(4, 0), P(0, 4), P(1, 1)};
+auto hull = convexHull(p); // 反時計回りの 3 頂点
+
+@@ geometry/HullDiameter.h
+vector<P> hull{P(0, 0), P(4, 0), P(0, 3)};
+auto [a, b] = hullDiameter(hull);
+ll d2 = (a - b).dist2(); // 25。凸包は空でないこと。
+
+@@ geometry/PointInsideHull.h
+vector<P> hull{P(0, 0), P(4, 0), P(0, 4)};
+bool yes = inHull(hull, P(1, 1)); // true
+bool border = inHull(hull, P(2, 2), false); // true
+
+@@ geometry/LineHullIntersection.h
+using P = Point<ll>;
+vector<P> hull{P(0, 0), P(4, 0), P(4, 4), P(0, 4)};
+auto edges = lineHull(P(-1, 2), P(5, 2), hull);
+// 辺 1 と辺 3 に交差。辺 i は hull[i] から次の頂点。
+
+@@ geometry/ClosestPair.h
+auto [a, b] = closest({P(0, 0), P(4, 0), P(1, 1)});
+ll d2 = (a - b).dist2(); // 2。少なくとも 2 点必要。
+
+@@ geometry/kdTree.h
+KDTree tree({P(0, 0), P(3, 4)});
+auto [d2, p] = tree.nearest(P(3, 3)); // 1, (3,4)
+// 最近点との距離は二乗。検索点自身も候補。
+
+@@ geometry/FastDelaunay.h
+auto tris = triangulate({P(0, 0), P(4, 0), P(0, 4)});
+int ntri = sz(tris) / 3; // 1。重複点を除いて渡す。
+
+@@ geometry/PolyhedronVolume.h
+using P = Point3D<ll>; // Point3D.h
+vector<P> p{P(0,0,0), P(1,0,0), P(0,1,0), P(0,0,1)};
+struct Face { int a, b, c; };
+vector<Face> faces{{0,2,1}, {0,1,3}, {0,3,2},
+                   {1,2,3}}; // 外向きにそろえる
+double vol = signedPolyVolume(p, faces); // 1/6
+
+@@ geometry/Point3D.h
+using P = Point3D<ll>;
+P n = P(1, 0, 0).cross(P(0, 1, 0)); // (0,0,1)
+
+@@ geometry/3dHull.h
+vector<P3> p{P3(0,0,0), P3(1,0,0), P3(0,1,0), P3(0,0,1)};
+auto fs = hull3d(p); // 4 面。各面の頂点番号は a,b,c。
+// 最初の 4 点は非共面のものを選ぶ。
+
+@@ geometry/sphericalDistance.h
+double pi = acos(-1);
+double d = sphericalDistance(0, pi/2, pi/2, pi/2, 1);
+// 半径 1、赤道上で経度差 pi/2。距離 pi/2。
+
+@@ number-theory/ModularArithmetic.h
+Mod a = -1, b = 2; // 掲載コードの mod = 17
+ll x = (a / b).x; // 8。除数は mod と互いに素。
+ll y = (b ^ 3).x; // 8。指数は非負、積は ll に収める。
+
+@@ number-theory/ModInverse.h
+// const ll mod と LIM は掲載コード先頭。前計算を main 内に置く。
+ll x = inv[3]; // mod = 1000000007 なら 333333336
+
+@@ number-theory/ModPow.h
+ll x = modpow(3, 5); // 243。mod は定数、指数は非負。
+
+@@ number-theory/ModLog.h
+ll e = modLog(2, 3, 5); // 3。2^3 == 3 (mod 5)。
+ll order = modLog(2, 1, 5); // 4。最小の正の指数。
+
+@@ number-theory/ModSum.h
+ll ans = modsum(4, 2, 3, 5); // 2 + 0 + 3 + 1 == 6
+// to, c, k, m の順。各項は (k*i+c) の非負剰余。
+
+@@ number-theory/ModMulLL.h
+ull x = modmul(8, 9, 13); // 7
+ull y = modpow(8ULL, 2ULL, 13ULL); // 12
+// long double の仮数が 53 ビットなら 0 < M < 2^52。
+// 128 ビット対応なら modmul の本体を次の行に（M > 0）。
+// return (__uint128_t)a * b % M;
+// MillerRabin.h と Factor.h も同じ modmul を使う。
+
+@@ number-theory/ModSqrt.h
+ll r = sqrt(10LL, 13LL); // 6 または 7。p は素数。
+// a を [0,p) に正規化。a == 0 の根は 0。
+// p == 2 なら根は a。掲載版でも 0, 1 を返す。
+// 奇素数 p かつ a != 0 なら、呼ぶ前に次で判定する。
+// modpow(a, (p - 1) / 2, p) != 1 なら解なし。
+// 解なしで呼ぶと assert が失敗する（assert 有効時）。
+// 内部の乗算のため (p-1)^2 は ll に収める。
+
+@@ number-theory/FastEratosthenes.h
+vi primes = eratosthenes(); // 2,3,5,7,...。LIM 未満。
+bool b = isPrime[97]; // true。isPrime[x] は 0 <= x < LIM。
+
+@@ number-theory/MillerRabin.h
+bool a = isPrime(97); // true
+bool b = isPrime(91); // false
+// 仮数53ビットで n >= 2^52 なら modmul は128ビット積。
+
+@@ number-theory/Factor.h
+auto p = factor(2299); // 順不同で {11, 11, 19}
+sort(all(p)); // 入力は正整数。重複が指数に対応。
+
+@@ number-theory/euclid.h
+ll x, y;
+ll g = euclid(30, 18, x, y); // 6; 30*x + 18*y == 6
+
+@@ number-theory/CRT.h
+ll x = crt(2, 3, 3, 5); // 8。x%3==2、x%5==3。
+// 法が互いに素でないときは剰余が gcd を法として一致すること。
+
+@@ number-theory/phiFunction.h
+calculatePhi(); // 一度だけ。phi[1..LIM-1] を前計算。
+int cnt = phi[12]; // 4。1,5,7,11。
+
+@@ number-theory/ContinuedFractions.h
+auto [p, q] = approximate(sqrt(2.0), 10); // {7, 5}
+// p, q ともに上限 10。長い精度が必要なら型 d を調整。
+
+@@ number-theory/FracBinarySearch.h
+Frac r = fracBS([](Frac f) { return 3*f.p >= 2*f.q; }, 10);
+// {2,3}。条件が false から true に変わる境界。
+
+@@ numerical/Polynomial.h
+Poly p{{2, -3, 1}}; // 2 - 3*x + x^2
+double y = p(3); // 2
+p.diff(); // p は -3 + 2*x に変わる。
+
+@@ numerical/PolyRoots.h
+auto roots = polyRoots(Poly{{2, -3, 1}}, 0, 3);
+// 根は 1 と 2。区間 [0,3]。
+
+@@ numerical/PolyInterpolate.h
+vd coeff = interpolate({0, 1, 2}, {1, 2, 5}, 3);
+// {1,0,1} に近い。第 3 引数は点の個数。
+
+@@ numerical/BerlekampMassey.h
+auto c = berlekampMassey({0, 1, 1, 2, 3, 5}); // {1, 1}
+// c[0] は 1 項前の係数。ModPow.h の mod は素数。
+
+@@ numerical/LinearRecurrence.h
+// mod を先に定義する（例 ModPow.h）。初期項と係数も同じ法。
+// 第 1 引数 S は初期項。ここでは F(0) = 0, F(1) = 1。
+// 第 2 引数 tr は 1 項前、2 項前、… の順の係数。
+// 第 3 引数 k は求める項の添字（0 始まり）。
+ll f = linearRec({0, 1}, {1, 1}, 6); // F(6) = 8 (mod mod)
+
+@@ numerical/GoldenSectionSearch.h
+double x = gss(-5, 5, [](double x) { return (x-2)*(x-2); });
+// 最小値を与える x は約 2。
+
+@@ numerical/HillClimbing.h
+auto [v, p] = hillClimb(P{0, 0}, [](P a) {
+    return pow(a[0]-2, 2) + pow(a[1]+1, 2);
+});
+// p は (2,-1) 付近、v は 0 付近。
+
+@@ numerical/Integrate.h
+double y = quad(0, 1, [](double x) { return x*x; }); // 1/3
+// 第 4 引数で分割数を指定できる。
+
+@@ numerical/IntegrateAdaptive.h
+double y = quad(0, 1, [](double x) { return x*x; }, 1e-9);
+// 約 1/3。第 4 引数は許容誤差。
+
+@@ numerical/Simplex.h
+vvd a{{1, 1}};
+vd b{2}, c{3, 1}, x;
+T val = LPSolver(a, b, c).solve(x); // 6, x = {2,0}
+
+@@ numerical/Determinant.h
+vector<vector<double>> a{{1, 2}, {3, 4}};
+double d = det(a); // -2。a は上書きされる。
+
+@@ numerical/IntDeterminant.h
+vector<vl> a{{2, 1}, {1, 2}};
+ll d = det(a); // 3 (mod mod)。a は上書きされる。
+
+@@ numerical/SolveLinear.h
+vector<vd> a{{1, 1}, {1, -1}};
+vd b{3, 1}, x(2); // x の長さは未知数の数。
+int r = solveLinear(a, b, x); // rank=2; x={2,1}。
+
+@@ numerical/SolveLinear2.h
+// SolveLinear.h に上の差し替えを適用。undefined は任意の印。
+vector<vd> a{{1, 0, 0}, {0, 1, 1}};
+vd b{7, 0}, x(3);
+solveLinear(a, b, x); // x[0]=7; x[1],x[2] は undefined。
+
+@@ numerical/SolveLinearBinary.h
+vector<bs> a{bs(3), bs(2)}; // x0 XOR x1 = 1, x1 = 1
+vi b{1, 1}; bs x;
+int rank = solveLinear(a, b, x, 2); // 2。x[0]=0, x[1]=1。
+
+@@ numerical/MatrixInverse.h
+vector<vector<double>> a{{2, 0}, {0, 4}};
+int rank = matInv(a); // 2。a の対角は 0.5, 0.25。
+
+@@ numerical/MatrixInverse-mod.h
+vector<vl> a{{1, 1}, {0, 1}};
+int rank = matInv(a); // 2。a[0][1] は mod-1。
+// ModPow.h の法を素数にする。
+
+@@ numerical/Tridiagonal.h
+auto x = tridiagonal({2, 2}, {1}, {1}, {4, 5});
+// x = {1,2}。引数は対角、上対角、下対角、右辺。
+
+@@ numerical/FastFourierTransform.h
+auto c = conv({1, 2}, {3, 4}); // {3,10,8} に近い
+// 整数係数でも誤差条件を確認してから丸める。
+
+@@ numerical/FastFourierTransformMod.h
+vl c = convMod<1000000007>({1, 2}, {3, 4}); // {3,10,8}
+
+@@ numerical/NumberTheoreticTransform.h
+// ModPow.h から関数だけを取り込み、上の mod の直後に置く。
+vl c = conv({1, 2}, {3, 4}); // {3,10,8} (mod 998244353)
+
+@@ numerical/FastSubsetTransform.h
+vi c = conv({0, 1}, {0, 1}); // 既定は AND。{0,1}。
+// 入力は同じ長さの 2 のべき乗。XOR/OR は FST を変更。
+
+@@ various/IntervalContainer.h
+set<pii> s;
+addInterval(s, 1, 4); addInterval(s, 3, 6); // [1,6)
+removeInterval(s, 2, 5); // [1,2) と [5,6)
+
+@@ various/IntervalCover.h
+vector<pii> a{{0, 2}, {1, 4}, {3, 5}};
+vi ids = cover(pii{0, 5}, a); // {0,1,2}。半開区間。
+
+@@ various/ConstantIntervals.h
+vi a{1, 1, 3, 5, 5};
+constantIntervals(0, sz(a), [&](int i) { return a[i]; },
+    [&](int l, int r, int x) { cout << l << ' ' << r << ' ' << x << '\n'; });
+// [0,2) -> 1、[2,3) -> 3、[3,5) -> 5。a は単調。
+
+@@ various/TernarySearch.h
+int x = ternSearch(0, 10, [](int i) { return -(i-4)*(i-4); });
+// 4。探索範囲は両端を含む。
+
+@@ various/LIS.h
+vi a{3, 1, 2, 2, 5};
+vi idx = lis(a); // 長さ 3。値は a[idx[i]]。
+// 狭義増加。非減少列にする場合は比較を調整。
+
+@@ various/FastKnapsack.h
+int sum = knapsack({3, 4, 7}, 9); // 7。各品物は高々 1 回。
+
+@@ various/KnuthDP.h
+// 区間 [i,j) の併合費用が pre[j]-pre[i] の場合。
+for (int len = 2; len <= n; ++len)
+    for (int i = 0, j = len; j <= n; ++i, ++j)
+        for (int k = max(i+1, opt[i][j-1]);
+             k <= min(j-1, opt[i+1][j]); ++k) {
+            ll x = dp[i][k]+dp[k][j]+pre[j]-pre[i];
+            if (x < dp[i][j]) dp[i][j] = x, opt[i][j] = k;
+        }
+// dp[i][i+1]=0, opt[i][i+1]=i+1。長い区間の dp は INF で初期化。
+
+@@ various/DivideAndConquerDP.h
+// DP の定義より前。{1,2,3} を 2 区間に分ける例。
+vl pref{0, 1, 3, 6}, dp_prev{0, 1, 9, 36}, cur(4);
+
+// DP 内のメンバーを差し替える。費用は区間和の二乗。
+int lo(int) { return 1; }
+int hi(int i) { return i; }
+ll f(int i, int k) {
+    ll sum = pref[i] - pref[k];
+    return dp_prev[k] + sum * sum;
+}
+void store(int i, int, ll value) { cur[i] = value; }
+
+// main 内。分割点の単調性を満たす遷移に使う。
+DP().solve(2, sz(pref));
+assert(cur[3] == 18); // {1,2} と {3}
+
+@@ various/FastMod.h
+FastMod m(7); // 正の固定除数
+ull x = m.reduce(20);
+if (x >= 7) x -= 7; // 標準の剰余 6 に正規化
+
+@@ various/FastInput.h
+// 実行例: ./a.out < input.txt
+int n = readInt(); // 入力個数が分かっているときに使う。
+vi a(n);
+for (int& x : a) x = readInt(); // cin と混在させない。
+
+@@ various/BumpAllocator.h
+// 高頻度で同じ形のノードを確保し、実行中は解放しない場面。
+// アラインメントとバッファ上限を確認してから使う。
+struct Item { int id; Item* next; }; // 先に型を定義
+auto p = new Item{1, nullptr};
+
+@@ various/SmallPtr.h
+// BumpAllocator.h が必要。このバッファ内のポインタ専用。
+ptr<int> p = new int(5);
+int x = *p; // 5
+
+@@ various/BumpAllocatorSTL.h
+vector<int, small<int>> a;
+a.reserve(3); // 再確保しても古い領域は回収されない。
+a.push_back(42);
+
+@@ various/SIMD.h
+// x86 + AVX2、GCC なら -mavx2 を指定。
+short a[16]{1, 2}, b[16]{3, 4};
+ll x = example_filteredDotProduct(16, a, b);

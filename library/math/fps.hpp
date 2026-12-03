@@ -18,7 +18,7 @@
 #include <vector>
 #include <utility>
 
-struct fps : std::vector<Mod> {
+struct fps : vector<Mod> {
 private:
     static Mod pw(Mod a, long long k) {
         Mod r(1);
@@ -27,14 +27,14 @@ private:
         return r;
     }
 
-    static void ntt(std::vector<Mod>& a, bool inv) {
-        int n = (int)a.size();
+    static void ntt(vector<Mod>& a, bool inv) {
+        int n = a.size();
         assert(n > 0 && (n & (n - 1)) == 0 && n <= (1 << 23));
         for (int i = 1, j = 0; i < n; ++i) {
             int b = n >> 1;
             for (; j & b; b >>= 1) j ^= b;
             j ^= b;
-            if (i < j) std::swap(a[i], a[j]);
+            if (i < j) ::swap(a[i], a[j]);
         }
         for (int len = 2; len <= n; len <<= 1) {
             Mod rt = pw(Mod(3), 998244352 / len);
@@ -55,20 +55,20 @@ private:
         }
     }
 public:
-    using Base = std::vector<Mod>;
+    using Base = vector<Mod>;
     using Base::vector;
     using Base::operator=;
     fps() = default;
-    explicit fps(std::size_t n) : Base(n, Mod(0)) {}
+    explicit fps(size_t n) : Base(n, Mod(0)) {}
     fps(const Base& a) : Base(a) {}
-    fps(Base&& a) : Base(std::move(a)) {}
+    fps(Base&& a) : Base(move(a)) {}
     // Mod has no default constructor; growing an fps always zero-fills.
-    void resize(std::size_t n, Mod x = Mod(0)) { Base::resize(n, x); }
+    void resize(size_t n, Mod x = Mod(0)) { Base::resize(n, x); }
 
     fps prefix(int n) const {
         const auto& f = *this;
         assert(n >= 0);
-        fps r(f.begin(), f.begin() + std::min(f.size(), (std::size_t)n));
+        fps r(f.begin(), f.begin() + min(f.size(), (size_t)n));
         r.resize(n, Mod(0));
         return r;
     }
@@ -76,17 +76,17 @@ public:
     fps operator*(const fps& b) const {
         const auto& a = *this;
         if (a.empty() || b.empty()) return {};
-        std::size_t m = a.size() + b.size() - 1;
+        size_t m = a.size() + b.size() - 1;
         assert(m <= (1 << 23));
-        if (std::min(a.size(), b.size()) <= 32) {
+        if (min(a.size(), b.size()) <= 32) {
             fps c(m, Mod(0));
-            for (std::size_t i = 0; i < a.size(); ++i)
-                for (std::size_t j = 0; j < b.size(); ++j)
+            for (size_t i = 0; i < a.size(); ++i)
+                for (size_t j = 0; j < b.size(); ++j)
                     c[i + j] = c[i + j] + Mod(a[i]) * b[j];
             return c;
         }
         int n = 1;
-        while ((std::size_t)n < m) n <<= 1;
+        while ((size_t)n < m) n <<= 1;
         auto x = a.prefix(n), y = b.prefix(n);
         ntt(x, false);
         ntt(y, false);
@@ -100,7 +100,7 @@ public:
         const auto& f = *this;
         if (f.empty()) return {};
         fps r(f.size() - 1, Mod(0));
-        for (std::size_t i = 1; i < f.size(); ++i) r[i - 1] = Mod(f[i]) * Mod(i);
+        for (size_t i = 1; i < f.size(); ++i) r[i - 1] = Mod(f[i]) * Mod(i);
         return r;
     }
 
@@ -109,9 +109,9 @@ public:
         assert(f.size() < 998244353);
         fps r(f.size() + 1, Mod(0)), iv(f.size() + 1, Mod(0));
         if (!f.empty()) iv[1] = 1;
-        for (std::size_t i = 2; i <= f.size(); ++i)
+        for (size_t i = 2; i <= f.size(); ++i)
             iv[i] = Mod(0) - Mod(998244353 / i) * iv[998244353 % i];
-        for (std::size_t i = 0; i < f.size(); ++i) r[i + 1] = Mod(f[i]) * iv[i + 1];
+        for (size_t i = 0; i < f.size(); ++i) r[i + 1] = Mod(f[i]) * iv[i + 1];
         return r;
     }
 
@@ -121,8 +121,8 @@ public:
         if (!n) return {};
         assert(!f.empty() && f[0].x != 0);
         fps g{Mod(1) / f[0]};
-        while ((int)g.size() < n) {
-            int m = (int)std::min<long long>(2LL * (long long)g.size(), n);
+        for (int m = 1; m < n;) {
+            m += min(m, n - m);
             auto t = (f.prefix(m) * g).prefix(m);
             for (auto& x : t) x = Mod(0) - x;
             t[0] = t[0] + Mod(2);
@@ -151,8 +151,8 @@ public:
         if (!n) return {};
         assert(f.empty() || f[0].x == 0);
         fps g{Mod(1)};
-        while ((int)g.size() < n) {
-            int m = (int)std::min<long long>(2LL * (long long)g.size(), n);
+        for (int m = 1; m < n;) {
+            m += min(m, n - m);
             auto t = f.prefix(m), lg = g.log(m);
             for (int i = 0; i < m; ++i) t[i] = t[i] - lg[i];
             t[0] = t[0] + Mod(1);
@@ -168,13 +168,13 @@ public:
         if (!n) return r;
         if (!k) { r[0] = 1; return r; }
         int l = 0;
-        while (l < n && (std::size_t)l < f.size() && f[l].x == 0) ++l;
-        if (l == n || (std::size_t)l == f.size()) return r;
+        while (l < n && (size_t)l < f.size() && f[l].x == 0) ++l;
+        if (l == n || (size_t)l == f.size()) return r;
         if (l && k > (n - 1) / l) return r;
         int s = (int)(l * k), m = n - s;
         Mod c = f[l], ic = Mod(1) / c;
         fps a(m, Mod(0));
-        for (int i = 0; i < m && (std::size_t)(l + i) < f.size(); ++i)
+        for (int i = 0; i < m && (size_t)(l + i) < f.size(); ++i)
             a[i] = Mod(f[l + i]) * ic;
         auto t = a.log(m);
         for (auto& x : t) x = x * Mod(k);
@@ -187,3 +187,17 @@ public:
         return *this = *this * b;
     }
 };
+
+/* 用例（main 内）
+fps f = {1, 2, 3}; // 1 + 2x + 3x^2
+auto product = f * f;   // 全係数を返す
+auto inverse = f.inv(10); // 1/f の x^0〜x^9
+auto quotient = f.div(f, 10); // FPSの割り算（多項式の商ではない）
+auto logarithm = f.log(10); // f[0] == 1 が必要
+auto restored = logarithm.exp(10); // 入力の定数項は0
+auto power = f.pow(3, 10); // f^3 の先頭10項
+auto d = f.derivative();
+auto integral = f.integral(); // 積分定数は0
+auto truncated = f.prefix(10); // 切り詰め / 0埋め
+cout << inverse[4].x << '\n';
+*/

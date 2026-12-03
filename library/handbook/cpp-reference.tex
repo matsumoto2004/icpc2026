@@ -1,0 +1,177 @@
+\begingroup
+\setboolean{appendixmode}{false}
+\raggedcolumns
+\raggedright
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\normalsize
+\ExplSyntaxOn
+\NewDocumentCommand{\cppcode}{m}{
+  \group_begin:
+  \ttfamily
+  \tl_set:Nx \l_tmpa_tl { \tl_to_str:n {#1} }
+  \tl_replace_all:Nnn \l_tmpa_tl {<<} {<\kern0pt<}
+  \tl_replace_all:Nnn \l_tmpa_tl {>>} {>\kern0pt>}
+  \tl_use:N \l_tmpa_tl
+  \group_end:
+}
+\ExplSyntaxOff
+\newcommand{\cppitem}[2]{\textbf{#1}\quad #2\par}
+\lstset{frame=none,aboveskip=2pt,belowskip=3pt}
+
+\begin{multicols*}{3}[\section*{C++ 早見表}
+  \phantomsection\addcontentsline{toc}{chapter}{C++ 早見表}]
+
+\subsection*{比較関数とヒープ}
+
+\cppitem{\cppcode{priority_queue} にラムダを渡す}{
+  \cppcode{cmp(a, b)} が真なら \cppcode{a} の優先度が低い。
+  次の例は第2要素が小さい順、同値なら第1要素が小さい順。}
+\begin{lstlisting}
+auto cmp = [](const pii& a, const pii& b) {
+    return tie(a.second, a.first)
+         > tie(b.second, b.first);
+};
+priority_queue<pii, vector<pii>, decltype(cmp)> pq(cmp);
+priority_queue<ll, vector<ll>, greater<ll>> mn; // 最小ヒープ
+\end{lstlisting}
+\cppitem{\cppcode{set} にラムダを渡す}{
+  \cppcode{set<pii, decltype(cmp)> s(cmp);}
+  両方向の比較が偽なら同じキーとして扱う。}
+\cppitem{複数キーでソート}{
+  \cppcode{tie(a.x, a.y) < tie(b.x, b.y)} は辞書順。
+  昇順・降順を混ぜるならキーごとに比較する。同じ要素同士は偽。}
+\cppitem{メンバーをキーにする}{
+  \cppcode{ranges::sort(v, {}, &Item::key);}
+  探索なら \cppcode{ranges::lower_bound(v, x, {}, &Item::key)}。}
+\cppitem{Dijkstra の古い候補を飛ばす}{
+  ヒープから取り出した直後に \cppcode{if (d != dist[v]) continue;}。}
+
+\subsection*{二分探索と連想コンテナ}
+
+\cppitem{\cppcode{lower_bound} / \cppcode{upper_bound}}{
+  昇順で最初の $\ge x$ / $>x$。独自比較の引数は順に
+  \cppcode{cmp(e, x)} / \cppcode{cmp(x, e)}（\cppcode{e} は配列の要素）。}
+\cppitem{\cppcode{equal_range}}{
+  \cppcode{auto [l, r] = equal_range(all(v), x);}。
+  ソート済み配列での出現回数は \cppcode{r - l}。}
+\cppitem{\cppcode{partition_point}}{
+  真が先、偽が後にまとまっているとき、\cppcode{partition_point(all(v), pred)}
+  は最初の偽を返す。すべて真なら \cppcode{end(v)}。}
+\cppitem{\cppcode{set} で直前の要素を取る}{
+  昇順なら \cppcode{s.lower_bound(x)} の直前が $<x$、
+  \cppcode{s.upper_bound(x)} の直前が $\le x$。
+  \cppcode{it != s.begin()} のとき \cppcode{prev(it)}。}
+\cppitem{\cppcode{multiset} から1個だけ削除}{
+  \cppcode{auto it = s.find(x);} の結果が \cppcode{s.end()} 以外なら
+  \cppcode{s.erase(it);}。\cppcode{s.erase(x)} は同値をすべて消す。}
+\cppitem{削除しながら走査}{
+  \cppcode{vector} や \cppcode{map} なら削除時は \cppcode{it = c.erase(it);}、
+  他は \cppcode{++it;}。}
+\cppitem{\cppcode{map} の存在判定}{
+  \cppcode{m.contains(k)} または \cppcode{m.find(k) != m.end()}。
+  \cppcode{m[k]} は未登録なら既定値で挿入する。}
+
+\columnbreak
+\subsection*{入出力と文字列}
+
+\cppitem{\cppcode{getline} で1行読む}{
+  空行・行頭の空白も保持する。\cppcode{cin >> n} の後で次の行に進むには、
+  現在の行の残りを \cppcode{ignore} で捨てる。}
+\begin{lstlisting}
+int n; cin >> n;
+cin.ignore(numeric_limits<streamsize>::max(), '\n');
+vector<string> rows(n);
+for (auto& s : rows) getline(cin, s);
+\end{lstlisting}
+\cppitem{先頭の空白や空行を飛ばす}{
+  \cppcode{getline(cin >> ws, s);}。
+  入力末尾まで1行ずつ処理するには \cppcode{while (getline(cin, s))}。}
+\cppitem{区切り文字を指定する}{
+  \cppcode{istringstream in(s);} の後、
+  \cppcode{while (getline(in, t, ','))} でカンマ区切り。
+  空白区切りなら \cppcode{while (in >> x)}。}
+\cppitem{\cppcode{find} / \cppcode{rfind}}{
+  \cppcode{s.find(t)} は最初、\cppcode{s.rfind(t)} は最後の一致位置。
+  未発見なら \cppcode{string::npos}。}
+\cppitem{\cppcode{substr}}{
+  \cppcode{s.substr(l, r - l)} で $[l,r)$。第2引数は長さ。}
+\cppitem{接頭辞・接尾辞}{
+  \cppcode{s.starts_with(t)} / \cppcode{s.ends_with(t)}。}
+\cppitem{\cppcode{stoll} / \cppcode{to_string}}{
+  \cppcode{stoll(s)} は \cppcode{ll} に変換。
+  \cppcode{stoll(s, &pos)} の \cppcode{size_t pos} には読み終えた位置が入る。
+  \cppcode{to_string(x)} は数値を文字列に変換。}
+\cppitem{文字の判定・変換}{
+  \cppcode{isdigit((unsigned char)c)}、\cppcode{tolower((unsigned char)c)}。}
+\cppitem{出力の桁数}{
+  \cppcode{cout << fixed << setprecision(15) << x;} で小数点以下15桁。
+  \cppcode{setfill('0') << setw(5)} は5桁のゼロ埋め。}
+
+\subsection*{配列を作る・編集する}
+
+\cppitem{\cppcode{iota}}{\cppcode{iota(all(v), 0);} で \cppcode{0, 1, 2, ...}。}
+\cppitem{\cppcode{rotate}}{
+  \cppcode{rotate(v.begin(), v.begin() + k, v.end());} で左に \cppcode{k} 個回転。}
+\cppitem{重複除去}{
+  \cppcode{sort(all(v)); v.erase(unique(all(v)), v.end());}。
+  \cppcode{unique} は隣接する同値をまとめる。}
+\cppitem{まとめて削除}{
+  指定値は \cppcode{erase(v, x);}、条件指定は \cppcode{erase_if(v, pred);}。}
+\cppitem{条件を満たす要素をコピー}{
+  \cppcode{copy_if(all(v), back_inserter(out), pred);}。
+  \cppcode{back_inserter(out)} は出力先へ追記する。}
+
+\columnbreak
+\subsection*{STL アルゴリズム}
+
+\cppitem{\cppcode{find_if} / \cppcode{count_if}}{
+  \cppcode{find_if(all(v), pred)} は最初の一致位置、\cppcode{count_if} は一致数。}
+\cppitem{\cppcode{all_of} / \cppcode{any_of} / \cppcode{none_of}}{
+  引数は \cppcode{(all(v), pred)}。空範囲では順に真・偽・真。}
+\cppitem{\cppcode{adjacent_find}}{
+  \cppcode{adjacent_find(all(v))} で隣り合う同値ペアの先頭を探す。}
+\cppitem{\cppcode{nth_element}}{
+  \cppcode{nth_element(v.begin(), v.begin() + k, v.end());} で
+  0始まりの \cppcode{k} 番目を確定し、前後に分割する。}
+\cppitem{ソート済みの列を併合・共通部分を取る}{
+  \cppcode{merge(all(a), all(b), back_inserter(out));}。
+  共通部分なら同じ引数で \cppcode{set_intersection}。}
+\cppitem{\cppcode{next_permutation}}{
+  先に \cppcode{sort(all(v));}。初期順列も含めて
+  \cppcode{do { /* 処理 */ } while (next_permutation(all(v)));}。}
+
+\subsection*{数値とビット}
+
+\cppitem{\cppcode{accumulate} / \cppcode{partial_sum}}{
+  \cppcode{accumulate(all(v), 0LL)} は \cppcode{ll} で累積。
+  \cppcode{partial_sum} は入力要素型で累積する。}
+\cppitem{\cppcode{gcd} / \cppcode{lcm} / \cppcode{midpoint}}{
+  \cppcode{lcm(a, b)} は結果が型に収まる範囲で使う。
+  \cppcode{midpoint(l, r)} は和のオーバーフローを避け、整数の端数は第1引数側へ丸める。}
+\cppitem{\cppcode{clamp} / \cppcode{llround}}{
+  \cppcode{clamp(x, lo, hi)} は同じ型で範囲を指定。
+  \cppcode{llround(x)} は最も近い整数。ちょうど半分なら0から遠い方。}
+\cppitem{\cppcode{atan2} / \cppcode{hypot}}{
+  偏角は \cppcode{atan2(y, x)} で $y$ が先。原点からの距離は \cppcode{hypot(x, y)}。}
+\cppitem{\cppcode{<bit>} の関数}{
+  符号なし整数を渡す。\cppcode{popcount} は1の数、\cppcode{bit_width} は有効ビット数。
+  \cppcode{countr_zero(0ULL)} は型のビット幅。\cppcode{__builtin_ctzll(0)} は未定義。
+  \cppcode{bit_floor} / \cppcode{bit_ceil} は直下 / 直上の2のべき乗を等号込みで求める。
+  \cppcode{bit_floor(0u) == 0}、\cppcode{bit_ceil(0u) == 1}。}
+\cppitem{空集合も含めて部分集合を列挙}{}
+\begin{lstlisting}
+for (int t = s;; t = (t - 1) & s) {
+    // t を処理する
+    if (t == 0) break;
+}
+\end{lstlisting}
+\cppitem{再帰ラムダ}{自分自身を渡して \cppcode{dfs(dfs, s);}。}
+\begin{lstlisting}
+auto dfs = [&](auto&& self, int v) -> void {
+    for (int u : children[v]) self(self, u);
+};
+\end{lstlisting}
+
+\end{multicols*}
+\endgroup
