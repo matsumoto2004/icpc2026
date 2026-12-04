@@ -83,6 +83,55 @@
   \textbf{座標圧縮}\quad \texttt{Compress<bool>} で値を取り出すと
   一時値への参照になる。0と1には \texttt{int} を使う。\par
   \end{minipage}\par\endgroup
+  \columnbreak
+  \begingroup\setlength{\parfillskip}{0pt plus 1fil}
+  \noindent\begin{minipage}[t]{\linewidth}
+  \raggedright\small
+  \setlength{\parindent}{0pt}\setlength{\parskip}{3pt}
+  {\large\bfseries
+    \phantomsection\addcontentsline{toc}{chapter}{大きな整数}大きな整数\par}\smallskip
+  \lstset{frame=none}
+
+  \textbf{\texttt{\_\_int128\_t}}\quad GCC などで使える符号付き128ビット整数。
+  範囲は $-2^{127}$ から $2^{127}-1$。積は掛ける前に片方を変換する。
+  次は \texttt{ll} の $a,b,c,d$ を使い、$b,d>0$ で $a/b<c/d$ を判定する例。
+\begin{lstlisting}
+using i128 = __int128_t;
+i128 prod = i128(a) * b;
+bool smaller = i128(a) * d < i128(c) * b;
+\end{lstlisting}
+  有理数は128ビットのまま約分し、分子・分母が範囲内なら \texttt{ll} に戻せる。
+  十進出力は文字列にして \texttt{cout} に渡す。
+\begin{lstlisting}
+string str128(i128 x) {
+    bool neg = x < 0;
+    string s;
+    do {
+        int d = x % 10;
+        s += char('0' + abs(d));
+        x /= 10;
+    } while (x);
+    if (neg) s += '-';
+    reverse(s.begin(), s.end());
+    return s;
+}
+// main: cout << str128(prod) << '\n';
+\end{lstlisting}
+
+  \textbf{\texttt{cpp\_int}}\quad 128ビットを超える整数を正確に扱うなら
+  Boost.Multiprecision の任意精度整数を使う。
+  四則演算・比較・十進の入出力ができる。演算のコストは桁数に依存する。
+\begin{lstlisting}
+#include <boost/multiprecision/cpp_int.hpp>
+using boost::multiprecision::cpp_int;
+
+// main
+cpp_int x;
+cin >> x;
+cpp_int square = x * x;
+cout << square << '\n';
+\end{lstlisting}
+  \end{minipage}\par\endgroup
 \end{multicols*}
 \clearpage
 \input{cpp-reference.tex}

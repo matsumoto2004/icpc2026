@@ -3,6 +3,11 @@
 チームで共有する競技プログラミング用のC++20テンプレートとライブラリです。
 必要なコードをコピペして使う想定です。テンプレートの調整や実行環境は各自の自由です。
 
+## KACTL PDF
+
+- [Personal KACTL（PDF）](output/pdf/personal-kactl.pdf) — KACTLと自作ライブラリの日本語用例集
+- [Yunlin版 KACTL（PDF）](output/pdf/yunlin-kactl.pdf) — KACTL原本の本文全10章に、変更済みテンプレート、自作LazySeg、巻末のC++早見表を収めた全25ページ
+
 ## 参考資料
 
 - [構文解析 Howto（draftcode）](https://gist.github.com/draftcode/1357281): 再帰下降構文解析の解説とC++の実装例
@@ -12,8 +17,6 @@
 - `template.cpp`: テンプレート
 - [library/](library/README.md): 自作ライブラリ
 - `kactl/`: 参照用のKACTL submodule
-- [Personal KACTL（PDF）](output/pdf/personal-kactl.pdf)　KACTLと自作ライブラリの日本語用例集
-- [Yunlin版（PDF）](output/pdf/yunlin-kactl.pdf)　KACTL原本の本文全10章に、変更済みテンプレート、自作LazySeg、巻末のC++早見表を収めた全25ページ
 
 練習コード（`problems/`）、実行・検証ツール（`scripts/`、`stress/`、`run`、`judge` など）、エディタ設定はGit管理外です。
 個人用の `template.local.cpp` と `README.local.md` も共有対象から除外しています。
