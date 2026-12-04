@@ -6,7 +6,7 @@
 ## KACTL PDF
 
 - [Personal KACTL（PDF）](output/pdf/personal-kactl.pdf) — KACTLと自作ライブラリの日本語用例集
-- [Yunlin版 KACTL（PDF）](output/pdf/yunlin-kactl.pdf) — KACTL原本の本文全10章に、変更済みテンプレート、自作LazySeg、巻末のC++早見表を収めた全25ページ
+- [Yunlin版 KACTL（PDF）](output/pdf/yunlin-kactl.pdf) — KACTL原本の本文全10章に、変更済みテンプレートと巻末のLazySeg実装・用例を収めた全25ページ
 
 ## 参考資料
 

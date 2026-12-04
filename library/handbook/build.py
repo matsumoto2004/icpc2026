@@ -9,6 +9,7 @@ import shlex
 import shutil
 import subprocess
 import tempfile
+from textwrap import dedent
 
 from handbook_examples import EXAMPLE, format_examples
 
@@ -214,10 +215,23 @@ def prepare_yunlin(content):
             listing = dest.parent / header[1]
             listing.write_text(EXAMPLE.sub("", listing.read_text()).rstrip() + "\n")
 
-    # Keep the short edition's original assignment example beside LazySeg.
+    # Print the implementation and the example policies in separate columns.
     lazy = content / "personal" / "lazy_seg.hpp"
     source = lazy.read_text()
-    lazy.write_text(source[:EXAMPLE.search(source).end()] + "\n")
+    examples = list(EXAMPLE.finditer(source))
+    lazy.write_text(source[:examples[0].start()].rstrip() + "\n")
+    # The affine and inversion-count policies are the two longest examples.
+    for name, group in (("basic", examples[:-2]), ("advanced", examples[-2:])):
+        sections = []
+        for example in group:
+            title = example["label"].removeprefix("用例（").removesuffix("）").split("。", 1)[0]
+            sections.append(
+                rf"\subsection*{{{title.translate(TEX_ESCAPE)}}}" + "\n"
+                + r"\begin{lstlisting}" + "\n"
+                + dedent(example["code"]).rstrip() + "\n"
+                + r"\end{lstlisting}"
+            )
+        lazy.with_name(f"lazy_seg_{name}.tex").write_text("\n\n".join(sections) + "\n")
 
 
 def prepare_personal(directory):

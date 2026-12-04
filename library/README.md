@@ -17,7 +17,7 @@ KACTLと自作ライブラリをA4横・3段組にまとめます。PDFでは用
 python3 library/handbook/build.py --gcc gcc-16
 ```
 
-Yunlin版を生成するには同じコマンドに `--yunlin` を付けます。出力先は別ファイルの [yunlin-kactl.pdf](../output/pdf/yunlin-kactl.pdf) です。KACTL原本の本文全10章を元の文字サイズで掲載し、表紙と付録Techniquesを省いています。変更済みテンプレートはContest章、自作LazySegはData structures章にあります。Various章末尾に重み付きUnion-FindとLazySegの区間アフィン変換・区間和の用例、巻末にC++早見表を掲載しています。各KACTL実装には原本の説明・使用法を載せています。章構成は [yunlin.tex](handbook/yunlin.tex) で編集でき、目次を含めて25ページ以内の場合に出力します。
+Yunlin版を生成するには同じコマンドに `--yunlin` を付けます。出力先は別ファイルの [yunlin-kactl.pdf](../output/pdf/yunlin-kactl.pdf) です。KACTL原本の本文全10章を元の文字サイズで掲載し、表紙と付録Techniquesを省いています。変更済みテンプレートはContest章、重み付きUnion-FindはVarious章末尾にあります。巻末には [LazySegの実装と用例](data_structure/lazy_seg.hpp) を掲載しています。各KACTL実装には原本の説明・使用法を載せています。章構成は [yunlin.tex](handbook/yunlin.tex) で編集でき、目次を含めて25ページ以内の場合に出力します。
 
 初回のビルドで `kactl-personal/` を作り、[kactl_examples.txt](handbook/kactl_examples.txt) の用例を各ヘッダ末尾の `/* 用例` で始まるコメントに入れます。以降のビルドは `kactl-personal/content/` を読み込むので、KACTLの用例を更新するときはこのコピーを編集してください。コピーはGit管理外です。自作ライブラリの用例は `library/` の各ヘッダ末尾で更新できます。
 
