@@ -106,30 +106,22 @@ def read_examples():
 
 
 def prepare_contest_template(contest, yunlin):
+    chapter = contest / "chapter.tex"
+    source = chapter.read_text()
     if not yunlin:
-        chapter = contest / "chapter.tex"
-        source = chapter.read_text()
         if LEGACY_REP_NOTE in source:
             source = source.replace(LEGACY_REP_NOTE, REP_NOTE)
         elif r"\subsection*{Using this handbook}" not in source:
             source = source.replace(TEMPLATE_IMPORT, NOTES + "\n" + TEMPLATE_IMPORT)
-        chapter.write_text(source)
+    # Keep both blank lines before the usage example in the printed template.
+    chapter.write_text(source.replace(
+        TEMPLATE_IMPORT, r"{\lstset{emptylines=*2}" + TEMPLATE_IMPORT + "}",
+    ))
 
     source = (ROOT / "template.cpp").read_text()
-    source = source.replace(
-        "#include <bits/stdc++.h>", "#include <bits/stdc++.h>\n#include <cassert>",
-    )
-    source = source.replace("for (ll i =", "for (int i =", 2)
-    source = source.replace(
-        "for (ll i = (ll)(n) - 1; i >= 0; --i)",
-        "for (int i = (int)(n) - 1; i >= 0; --i)",
-    ).replace(
-        "for (ll i = (ll)(b) - 1; i >= (ll)(a); --i)",
-        "for (int i = (int)(b) - 1; i >= (int)(a); --i)",
-    )
     (contest / "template.cpp").write_text(format_examples(
         source.rstrip()
-        + "\n\n/* 用例（main 内）\n"
+        + "\n\n\n/* 用例（main 内）\n"
         + "int n; cin >> n;\nvi a(n); for (int& x : a) cin >> x;\n"
         + "sort(all(a));\n*/\n"
     ))
