@@ -62,6 +62,9 @@ PERSONAL = {
 }
 
 IMPORT_HEADER = re.compile(r"^([ \t]*\\kactlimport\{)([^}]+\.h)(\})", re.M)
+TEMPLATE_IMPORT = r"\kactlimport[-l rawcpp]{template.cpp}"
+LEGACY_REP_NOTE = r"この冊子の \texttt{rep} は KACTL と同じ \texttt{int} 型で回す。"
+REP_NOTE = r"この冊子の \texttt{rep} と \texttt{rrep} は \texttt{int} 型で回す。"
 
 TEX_ESCAPE = str.maketrans({
     "\\": r"\textbackslash{}",
@@ -84,7 +87,7 @@ NOTES = r"""
 掲載コードは GNU C++20 の型定義より後、\texttt{main} より前に置き、左側に表示された
 依存ヘッダの定義を先に取り込む。用途ごとに必要な実装を選ぶ。
 同じ名前の異なる実装を併用するときは改名する。
-この冊子の \texttt{rep} は KACTL と同じ \texttt{int} 型で回す。
+""" + REP_NOTE + r"""
 \par
 \href{https://github.com/kth-competitive-programming/kactl}{KACTL 原本}と
 \href{https://github.com/matsumoto2004/icpc2026/tree/main/library}{自作ライブラリのソース}に
@@ -102,32 +105,44 @@ def read_examples():
     return examples
 
 
-def contest_template():
+def prepare_contest_template(contest, yunlin):
+    if not yunlin:
+        chapter = contest / "chapter.tex"
+        source = chapter.read_text()
+        if LEGACY_REP_NOTE in source:
+            source = source.replace(LEGACY_REP_NOTE, REP_NOTE)
+        elif r"\subsection*{Using this handbook}" not in source:
+            source = source.replace(TEMPLATE_IMPORT, NOTES + "\n" + TEMPLATE_IMPORT)
+        chapter.write_text(source)
+
     source = (ROOT / "template.cpp").read_text()
-    return source.replace(
+    source = source.replace(
         "#include <bits/stdc++.h>", "#include <bits/stdc++.h>\n#include <cassert>",
-    ).replace("for (ll i =", "for (int i =", 2)
-
-
-def prepare_kactl(content, examples):
-    contest = content / "contest" / "chapter.tex"
-    contest.write_text(contest.read_text().replace(
-        r"\kactlimport[-l rawcpp]{template.cpp}",
-        NOTES + "\n" + r"\kactlimport[-l rawcpp]{template.cpp}",
-    ))
-    bashrc = contest.with_name(".bashrc")
-    bashrc.write_text(
-        "# ranges などを使う場合は C++20 対応の GCC で\n"
-        "# 下の -std=c++17 を -std=c++20 に変更する。\n"
-        + bashrc.read_text()
     )
-    (content / "contest" / "template.cpp").write_text(format_examples(
-        contest_template().rstrip()
+    source = source.replace("for (ll i =", "for (int i =", 2)
+    # Check the lower bound before decrementing, including when it is INT_MIN.
+    source = source.replace(
+        "for (ll i = (ll)(n) - 1; i >= 0; --i)",
+        "for (int i = (n); i > 0 && (--i, true);)",
+    ).replace(
+        "for (ll i = (ll)(b) - 1; i >= (ll)(a); --i)",
+        "for (int i = (b); i > (int)(a) && (--i, true);)",
+    )
+    (contest / "template.cpp").write_text(format_examples(
+        source.rstrip()
         + "\n\n/* 用例（main 内）\n"
         + "int n; cin >> n;\nvi a(n); for (int& x : a) cin >> x;\n"
         + "sort(all(a));\n*/\n"
     ))
 
+
+def prepare_kactl(content, examples):
+    bashrc = content / "contest" / ".bashrc"
+    bashrc.write_text(
+        "# ranges などを使う場合は C++20 対応の GCC で\n"
+        "# 下の -std=c++17 を -std=c++20 に変更する。\n"
+        + bashrc.read_text()
+    )
     numerical = content / "numerical" / "chapter.tex"
     numerical.write_text(numerical.read_text().replace(
         r"% \kactlimport{MatrixInverse-mod.h}",
@@ -292,11 +307,20 @@ def prepare_listings(directory):
     source = preprocessor.read_text()
     # Format only the listings, after the original code has been hashed.
     # The Japanese examples take the place of KACTL's Usage captions.
+    raw_caption = r'''        caption_text = "%d lines" % len(source.split("\n"))
+        if listingslang == "C++":
+            result = subprocess.run(
+                ["sh", "content/contest/hash.sh"], input=source, text=True,
+                check=True, capture_output=True,
+            )
+            caption_text = result.stdout.strip() + ", " + caption_text
+        print(r"\rightcaption{%s}" % caption_text, file=outstream)'''
     for old, new in (
         ("import subprocess", "import subprocess\nfrom handbook_examples import format_examples"),
         ("    # Produce output", "    formatted = format_examples(nsource, for_listing=True)\n    # Produce output"),
         ('if commands.get("Usage"):', 'if commands.get("Usage") and formatted == nsource:'),
         ("out.append(nsource)", "out.append(formatted)"),
+        (r'        print(r"\rightcaption{%d lines}" % len(source.split("\n")), file=outstream)', raw_caption),
         ("print(source, file=outstream)", "print(format_examples(source, for_listing=True), file=outstream)"),
     ):
         if source.count(old) != 1:
@@ -319,6 +343,7 @@ def build(compiler, output, yunlin=False):
             prepare_yunlin(content)
         else:
             prepare_link_cut_reference(content / "graph" / "LinkCutTree.h")
+        prepare_contest_template(content / "contest", yunlin)
         style = content / "tex" / "kactlpkg.sty"
         latex = style.read_text()
         latex = latex.replace(
