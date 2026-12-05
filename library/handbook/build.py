@@ -120,13 +120,12 @@ def prepare_contest_template(contest, yunlin):
         "#include <bits/stdc++.h>", "#include <bits/stdc++.h>\n#include <cassert>",
     )
     source = source.replace("for (ll i =", "for (int i =", 2)
-    # Guard the reverse loop against decrementing INT_MIN.
     source = source.replace(
         "for (ll i = (ll)(n) - 1; i >= 0; --i)",
-        "rrep3(i, 0, n)",
+        "for (int i = (int)(n) - 1; i >= 0; --i)",
     ).replace(
         "for (ll i = (ll)(b) - 1; i >= (ll)(a); --i)",
-        "for (int i = (b); i != INT_MIN && i-- > (int)(a);)",
+        "for (int i = (int)(b) - 1; i >= (int)(a); --i)",
     )
     (contest / "template.cpp").write_text(format_examples(
         source.rstrip()
