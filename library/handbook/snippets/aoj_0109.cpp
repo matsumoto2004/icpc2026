@@ -1,9 +1,3 @@
-#include <cassert>
-#include <iostream>
-#include <limits>
-#include <string>
-using namespace std;
-
 string s;
 int pos;
 
@@ -58,15 +52,16 @@ int expression() {
     }
 }
 
+/*
 int main() {
     int n;
-    if (!(cin >> n)) return 0;
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    cin >> n;
     while (n--) {
-        getline(cin, s);
+        cin >> s;
         pos = 0;
         int ans = expression();
         assert(s[pos] == '=');
         cout << ans << '\n';
     }
 }
+*/
