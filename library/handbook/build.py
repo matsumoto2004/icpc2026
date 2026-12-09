@@ -355,6 +355,10 @@ def build(compiler, output, yunlin=False):
         driver = (HERE / "personal-kactl.tex").read_text()
         if yunlin:
             shutil.copyfile(HERE / "yunlin.tex", stage / "yunlin.tex")
+            shutil.copyfile(
+                HERE / "snippets" / "aoj_0109.cpp",
+                content / "personal" / "aoj_0109.cpp",
+            )
             driver = "\\def\\YunlinEdition{1}\n" + driver
         (stage / "personal-kactl.tex").write_text(driver)
         local_bin = gnu_cpp_wrapper(stage, compiler)
